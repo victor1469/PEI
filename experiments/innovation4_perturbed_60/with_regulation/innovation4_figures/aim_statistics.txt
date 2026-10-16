@@ -1,0 +1,8 @@
+Total iterations: 60
+Intervention count: 1
+Intervention rate: 0.0167
+Mean stability: 0.9132
+Minimum stability: 0.2044
+Mean uncertainty: 0.0868
+Mean lambda: 0.2549
+Recovery steps: 1

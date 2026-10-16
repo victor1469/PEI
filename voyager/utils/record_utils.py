@@ -25,6 +25,9 @@ class EventRecorder:
             self.resume()
 
     def record(self, events, task):
+        if not events:
+            print("Warning: No events returned from environment step")
+            return
         task = re.sub(r'[\\/:"*?<>| ]', "_", task)
         task = task.replace(" ", "_") + time.strftime(
             "_%Y%m%d_%H%M%S", time.localtime()

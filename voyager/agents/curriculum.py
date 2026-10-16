@@ -6,10 +6,10 @@ import re
 import voyager.utils as U
 from voyager.prompts import load_prompt
 from voyager.utils.json_utils import fix_and_parse_json
-from langchain.chat_models import ChatOpenAI
-from langchain.embeddings.openai import OpenAIEmbeddings
+from langchain_openai import ChatOpenAI
+from langchain_community.embeddings import OllamaEmbeddings
 from langchain.schema import HumanMessage, SystemMessage
-from langchain.vectorstores import Chroma
+from langchain_community.vectorstores import Chroma
 
 
 class CurriculumAgent:
@@ -25,22 +25,44 @@ class CurriculumAgent:
         mode="auto",
         warm_up=None,
         core_inventory_items: str | None = None,
+        use_policy_reconstruction=False,
     ):
+
         self.llm = ChatOpenAI(
-            model_name=model_name,
+            model_name="qwen2.5-coder:7b",
             temperature=temperature,
-            request_timeout=request_timout,
+            openai_api_base="http://localhost:11434/v1",
+            openai_api_key="local_test"
         )
+        
         self.qa_llm = ChatOpenAI(
             model_name=qa_model_name,
             temperature=qa_temperature,
-            request_timeout=request_timout,
+            openai_api_base="http://localhost:11434/v1",  # ← 必须指向 Ollama
+            openai_api_key="local_test"                   # ← 必须加
         )
+
         assert mode in [
             "auto",
             "manual",
         ], f"mode {mode} not supported"
         self.mode = mode
+        self.use_policy_reconstruction = use_policy_reconstruction
+
+        self.planning_depth = 1 
+
+        # ========== Policy Reconstruction State (M_t) ==========
+        self.compressed_policy_state = {
+            "skill_tree_progress": {"max_tier_unlocked": -1, "tier_distribution": {}},
+            "exploration_gradient": {"dominant_transitions": [], "exploration_momentum": "initial"},
+            "failure_patterns": {"failure_rate": 0.0, "repeated_failures": [], "failure_distribution": {}},
+            "capability_frontier": {},
+            "policy_diversity_score": 0.0,
+            "compression_ratio": 0,
+        }
+        self.policy_history = []
+        self.reconstruction_count = 0
+        # =======================================================
         self.ckpt_dir = ckpt_dir
         U.f_mkdir(f"{ckpt_dir}/curriculum/vectordb")
         if resume:
@@ -54,12 +76,19 @@ class CurriculumAgent:
             self.completed_tasks = []
             self.failed_tasks = []
             self.qa_cache = {}
-        # vectordb for qa cache
+            
+        local_embeddings = OllamaEmbeddings(
+            base_url="http://localhost:11434",
+            model="bge-large"
+        )
+        
+        # 3. 将原本的 OpenAIEmbeddings() 替换为刚才定义的 local_embeddings
         self.qa_cache_questions_vectordb = Chroma(
             collection_name="qa_cache_questions_vectordb",
-            embedding_function=OpenAIEmbeddings(),
+            embedding_function=local_embeddings,
             persist_directory=f"{ckpt_dir}/curriculum/vectordb",
         )
+
         assert self.qa_cache_questions_vectordb._collection.count() == len(
             self.qa_cache
         ), (
@@ -206,7 +235,7 @@ class CurriculumAgent:
         }
         return observation
 
-    def render_human_message(self, *, events, chest_observation):
+    def render_human_message(self, *, events, chest_observation, env_state=None):
         content = ""
         observation = self.render_observation(
             events=events, chest_observation=chest_observation
@@ -233,15 +262,73 @@ class CurriculumAgent:
                     should_include = True
                 if should_include:
                     content += observation[key]
+        
+        # ========== 新增：Policy Reconstruction 注入 ==========
+        if self.use_policy_reconstruction and env_state is not None:
+            pi_t = self.reconstruct_policy(env_state)
+            policy_block = f"""
+
+=== RECONSTRUCTED POLICY π_t ===
+[Reconstructed from compressed memory M_t and environment E_t]
+
+{pi_t}
+
+CONSTRAINT: Propose the next task that DIRECTLY implements this policy.
+The task must:
+1. Continue the historical evolution trajectory (long-range consistency)
+2. Adapt to the current biome/environment (adaptive specialization)
+3. Respect the capability frontier (bounded exploration)
+=== END POLICY ===
+"""
+            content += policy_block
+        # =====================================================
 
         print(f"\033[35m****Curriculum Agent human message****\n{content}\033[0m")
         return HumanMessage(content=content)
 
-    def propose_next_task(self, *, events, chest_observation, max_retries=5):
-        if self.progress == 0 and self.mode == "auto":
-            task = "Mine 1 wood log"
-            context = "You can mine one of oak, birch, spruce, jungle, acacia, dark oak, or mangrove logs."
-            return task, context
+    def propose_next_task(self, *, events, chest_observation, max_retries=5, env_state=None):
+        # ========== PHASE 3: SIMPLE TASK MODE ==========
+        SIMPLE_TASK_POOL = [
+            {
+                "task": "Move 10 blocks forward",
+                "context": "Walk forward 10 blocks. Your position should increase by ~10 in one axis."
+            },
+            {
+                "task": "Look at a nearby entity",
+                "context": "Find and look at a nearby entity (spider, zombie, bat, or creeper)."
+            },
+            {
+                "task": "Collect 1 dirt block",
+                "context": "Find and collect 1 dirt block by mining it with bare hands."
+            },
+            {
+                "task": "Chat 'Hello World'",
+                "context": "Send a chat message: 'Hello World' using bot.chat()."
+            },
+            {
+                "task": "Jump 5 times",
+                "context": "Jump 5 times in succession."
+            },
+            {
+                "task": "Rotate 90 degrees",
+                "context": "Rotate your view 90 degrees clockwise."
+            },
+            {
+                "task": "Check nearby blocks",
+                "context": "Identify and list all nearby blocks within 5 blocks distance."
+            },
+            {
+                "task": "Move to position x=50",
+                "context": "Navigate to x-coordinate 50. Walk in the positive x direction."
+            },
+        ]
+        
+        # 前15个任务使用简单任务池
+        if self.mode == "auto" and self.progress < 15:
+            task_idx = self.progress % len(SIMPLE_TASK_POOL)
+            task_data = SIMPLE_TASK_POOL[task_idx]
+            print(f"\033[36m[SIMPLE TASK MODE] Task {self.progress + 1}: {task_data['task']}\033[0m")
+            return task_data["task"], task_data["context"]
 
         # hard code task when inventory is almost full
         inventoryUsed = events[-1][1]["status"]["inventoryUsed"]
@@ -278,7 +365,7 @@ class CurriculumAgent:
         messages = [
             self.render_system_message(),
             self.render_human_message(
-                events=events, chest_observation=chest_observation
+                events=events, chest_observation=chest_observation, env_state=env_state
             ),
         ]
 
@@ -288,6 +375,7 @@ class CurriculumAgent:
             return self.propose_next_manual_task()
         else:
             raise ValueError(f"Invalid curriculum agent mode: {self.mode}")
+
 
     def propose_next_ai_task(self, *, messages, max_retries=5):
         if max_retries == 0:
@@ -329,19 +417,19 @@ class CurriculumAgent:
     def update_exploration_progress(self, info):
         task = info["task"]
         if task.startswith("Deposit useless items into the chest at"):
-            # No need to record the deposit task
             return
-        if info["success"]:
-            print(f"\033[35mCompleted task {task}.\033[0m")
+        
+        success = info.get("success", False)
+        
+        if success:
+            print(f"\033[35m✅ Completed task: {task}\033[0m")
             self.completed_tasks.append(task)
         else:
-            print(
-                f"\033[35mFailed to complete task {task}. Skipping to next task.\033[0m"
-            )
+            print(f"\033[35m❌ Failed task: {task}\033[0m")
             self.failed_tasks.append(task)
 
-        # clean up tasks and dump to disk
         self.clean_up_tasks()
+
 
     def clean_up_tasks(self):
         updated_completed_tasks = []
@@ -365,6 +453,221 @@ class CurriculumAgent:
             self.completed_tasks, f"{self.ckpt_dir}/curriculum/completed_tasks.json"
         )
         U.dump_json(self.failed_tasks, f"{self.ckpt_dir}/curriculum/failed_tasks.json")
+
+    # ============================================================
+    #  HISTORICAL COMPRESSION  C(H_t) → M_t  (复用/扩展第一阶段)
+    # ============================================================
+
+    def compress_history(self) -> dict:
+        """M_t = C(H_t)  将任务历史压缩为紧凑策略状态"""
+        if not self.completed_tasks and not self.failed_tasks:
+            return self.compressed_policy_state
+        
+        self.compressed_policy_state = {
+            "skill_tree_progress": self._compress_skill_tree(),
+            "exploration_gradient": self._compress_exploration_gradient(),
+            "failure_patterns": self._compress_failure_patterns(),
+            "capability_frontier": self._compress_capability_frontier(),
+            "policy_diversity_score": self._compute_policy_diversity(),
+            "compression_ratio": len(self.completed_tasks) + len(self.failed_tasks),
+        }
+        return self.compressed_policy_state
+
+    def _compress_skill_tree(self) -> dict:
+        tiers = {
+            "wood": 0, "plank": 0, "stick": 0, "crafting table": 0,
+            "stone": 1, "cobblestone": 1, "furnace": 1,
+            "iron": 2, "iron ingot": 2, "gold": 2,
+            "diamond": 3, "obsidian": 3, "netherite": 4,
+        }
+        tier_counts = {i: 0 for i in range(5)}
+        max_tier = -1
+        for task in self.completed_tasks:
+            t = task.lower()
+            for material, tier in tiers.items():
+                if material in t:
+                    tier_counts[tier] += 1
+                    max_tier = max(max_tier, tier)
+        return {
+            "max_tier_unlocked": max_tier,
+            "tier_distribution": tier_counts,
+            "progression_vector": [tier_counts[i] for i in range(5)],
+        }
+
+    def _compress_exploration_gradient(self) -> dict:
+        window = min(15, len(self.completed_tasks))
+        recent = self.completed_tasks[-window:]
+        gradients = []
+        for i in range(len(recent) - 1):
+            gradients.append({
+                "from": self._categorize_task(recent[i]),
+                "to": self._categorize_task(recent[i+1]),
+            })
+        from collections import Counter
+        transitions = Counter([f"{g['from']}→{g['to']}" for g in gradients])
+        return {
+            "dominant_transitions": transitions.most_common(5),
+            "exploration_momentum": self._compute_momentum(gradients),
+        }
+
+    def _compress_failure_patterns(self) -> dict:
+        total = len(self.completed_tasks) + len(self.failed_tasks)
+        fr = len(self.failed_tasks) / (total + 1e-6)
+        from collections import Counter
+        fail_dist = Counter([self._categorize_task(t) for t in self.failed_tasks])
+        repeated = [t for t in set(self.failed_tasks) if self.failed_tasks.count(t) > 1]
+        return {
+            "failure_rate": round(fr, 3),
+            "failure_distribution": dict(fail_dist),
+            "repeated_failures": repeated[:5],
+        }
+
+    def _compress_capability_frontier(self) -> dict:
+        from collections import Counter
+        succ = Counter([self._categorize_task(t) for t in self.completed_tasks])
+        fail = Counter([self._categorize_task(t) for t in self.failed_tasks])
+        frontier = {}
+        for cat in set(list(succ.keys()) + list(fail.keys())):
+            s, f = succ.get(cat, 0), fail.get(cat, 0)
+            tot = s + f
+            sr = s / tot if tot > 0 else 0
+            frontier[cat] = {
+                "success_rate": round(sr, 2),
+                "mastery_level": (
+                    "mastered" if sr > 0.75 and s >= 3 else
+                    "learning" if sr > 0.3 else
+                    "struggling" if tot > 0 else "untouched"
+                ),
+                "attempts": tot,
+            }
+        return frontier
+
+    def _compute_policy_diversity(self) -> float:
+        if len(self.completed_tasks) < 2:
+            return 0.0
+        from collections import Counter
+        import numpy as np
+        cats = [self._categorize_task(t) for t in self.completed_tasks]
+        counts = Counter(cats)
+        total = len(cats)
+        entropy = sum(-(c/total) * np.log2(c/total) for c in counts.values())
+        max_e = np.log2(len(counts)) if len(counts) > 1 else 1
+        return float(round(entropy / max_e, 3)) if max_e > 0 else 0.0
+
+    def _categorize_task(self, task: str) -> str:
+        t = task.lower()
+        if any(w in t for w in ["mine", "ore", "log", "stone", "diamond", "iron", "coal", "gold", "dig"]):
+            return "mining"
+        elif any(w in t for w in ["craft", "make", "build", "table", "pickaxe", "sword", "axe", "shovel", "hoe", "armor", "chest", "smelt"]):
+            return "crafting"
+        elif any(w in t for w in ["kill", "defeat", "combat", "zombie", "skeleton", "creeper", "spider", "fight"]):
+            return "combat"
+        elif any(w in t for w in ["explore", "find", "discover", "biome", "cave", "village"]):
+            return "exploration"
+        elif any(w in t for w in ["farm", "cook", "food", "eat", "fish", "wheat", "bread"]):
+            return "survival"
+        return "other"
+
+    def _compute_momentum(self, gradients: list) -> str:
+        if not gradients:
+            return "initial"
+        recent = gradients[-5:] if len(gradients) >= 5 else gradients
+        to_cats = [g["to"] for g in recent]
+        unique = len(set(to_cats))
+        if unique == 1 and len(to_cats) >= 3:
+            return f"focused_{to_cats[0]}"
+        elif unique >= len(to_cats) * 0.8:
+            return "diverse"
+        return "mixed"
+
+    # ============================================================
+    #  POLICY RECONSTRUCTION  R(M_t, E_t) → π_t
+    # ============================================================
+
+    def reconstruct_policy(self, env_state: dict) -> str:
+        """π_t = R(M_t, E_t)  重构适应性策略"""
+        if not self.use_policy_reconstruction:
+            return ""
+        
+        M_t = self.compress_history()  # 确保 M_t 最新
+        E_t = env_state
+        
+        inventory = E_t.get("inventory", {})
+        biome = E_t.get("biome", "unknown")
+        health = E_t.get("health", 20)
+        nearby_blocks = E_t.get("nearby_blocks", [])
+        
+        strategies = []
+
+        # Rule 1: 失败率调节（稳定性）
+        fr = M_t["failure_patterns"]["failure_rate"]
+        if fr > 0.5:
+            strategies.append("stability_recovery: return to mastered skills")
+        elif fr > 0.3:
+            strategies.append("scaffolding: reduce difficulty, consolidate")
+
+        # Rule 2: 多样性调节（复杂度增长）
+        div = M_t["policy_diversity_score"]
+        if div < 0.25 and len(self.completed_tasks) > 8:
+            strategies.append("diversification: explore underrepresented categories")
+
+        # Rule 3: 能力边界驱动
+        frontier = M_t["capability_frontier"]
+        learning = [c for c, info in frontier.items() if info["mastery_level"] == "learning"]
+        struggling = [c for c, info in frontier.items() if info["mastery_level"] == "struggling"]
+        mastered = [c for c, info in frontier.items() if info["mastery_level"] == "mastered"]
+        if learning:
+            strategies.append(f"progression: advance {learning[:2]}")
+        if struggling and mastered:
+            strategies.append(f"bridge: use {mastered[:2]} to approach {struggling[:2]}")
+
+        # Rule 4: 技能树驱动
+        max_tier = M_t["skill_tree_progress"]["max_tier_unlocked"]
+        if max_tier < 0:
+            strategies.append("foundation: acquire wood tools")
+        elif max_tier < 1:
+            strategies.append("advancement: progress to stone tier")
+        elif max_tier < 2:
+            strategies.append("mastery: develop iron-tier capabilities")
+        elif max_tier < 3:
+            strategies.append("expertise: aim for diamond-tier")
+
+        # Rule 5: 环境特化 —— Prediction 3 核心！
+        b = biome.lower()
+        if "desert" in b:
+            strategies.append("env_adapt_desert: exploit sand/cactus, seek underground")
+        elif "forest" in b:
+            strategies.append("env_adapt_forest: leverage wood abundance")
+        elif "plains" in b:
+            strategies.append("env_adapt_plains: farming & exploration")
+        elif "cave" in b or any(x in str(nearby_blocks).lower() for x in ["coal_ore", "iron_ore"]):
+            strategies.append("env_adapt_cave: prioritize mining & lighting")
+        elif "ocean" in b:
+            strategies.append("env_adapt_ocean: fishing & coastal resources")
+
+        # Rule 6: 生存状态
+        if health < 10:
+            strategies.append("survival_priority: restore health first")
+
+        # Rule 7: 动量继承（长程一致性）
+        momentum = M_t["exploration_gradient"]["exploration_momentum"]
+        if "focused" in momentum:
+            cat = momentum.replace("focused_", "")
+            strategies.append(f"momentum: maintain depth in {cat}")
+
+        policy_text = " | ".join(strategies) if strategies else "open_exploration: balanced discovery"
+        
+        self.reconstruction_count += 1
+        self.policy_history.append({
+            "step": self.reconstruction_count,
+            "M_t": M_t,
+            "E_t_summary": {"biome": biome, "items": len(inventory), "health": health},
+            "pi_t": policy_text,
+        })
+        if len(self.policy_history) > 100:
+            self.policy_history = self.policy_history[-50:]
+        
+        return policy_text
 
     def decompose_task(self, task, events):
         messages = [

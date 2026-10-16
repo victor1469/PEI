@@ -1,0 +1,12 @@
+{
+  "total_iterations": 60,
+  "intervention_count": 0,
+  "intervention_rate": 0.0,
+  "mean_lambda": 0.0,
+  "current_stable_count": 60,
+  "safe_policy": {
+    "temperature": 0.0,
+    "top_p": 0.8,
+    "planning_depth": 1.0
+  }
+}

@@ -3,7 +3,7 @@ import time
 
 import voyager.utils as U
 from javascript import require
-from langchain.chat_models import ChatOpenAI
+from langchain_openai import ChatOpenAI
 from langchain.prompts import SystemMessagePromptTemplate
 from langchain.schema import AIMessage, HumanMessage, SystemMessage
 
@@ -32,10 +32,19 @@ class ActionAgent:
         else:
             self.chest_memory = {}
         self.llm = ChatOpenAI(
-            model_name=model_name,
+            model_name="qwen2.5-coder:7b",
             temperature=temperature,
-            request_timeout=request_timout,
+            openai_api_base="http://localhost:11434/v1",  # 强制指引到本地 Ollama
+            openai_api_key="local_test"
         )
+
+                # ============ 优先级1：初始化参数跟踪 ============
+        print(f"\033[36m[P1-INIT] ActionAgent 初始化完成")
+        print(f"[P1-INIT] LLM 类型: {type(self.llm).__name__}")
+        print(f"[P1-INIT] 初始 temperature: {self.llm.temperature}")
+        print(f"[P1-INIT] 初始 model_name: {self.llm.model_name}")
+        # ============ 优先级1：初始化结束 ============
+
 
     def update_chest_memory(self, chests):
         for position, chest in chests.items():
@@ -52,6 +61,36 @@ class ActionAgent:
                     print(f"\033[32mAction Agent saving chest {position}: {chest}\033[0m")
                     self.chest_memory[position] = chest
         U.dump_json(self.chest_memory, f"{self.ckpt_dir}/action/chest_memory.json")
+
+    def update_llm_parameters(self, temperature=None, top_p=None):
+
+        print(f"\n{'='*70}")
+        print(f"[P1-UPDATE] Starting LLM parameter update")
+        print(f"{'='*70}")
+        
+        # Log current parameters
+        print(f"[P1-UPDATE] Current LLM temperature: {self.llm.temperature}")
+        print(f"[P1-UPDATE] Current LLM top_p: {getattr(self.llm, 'top_p', 'NOT SET')}")
+        
+        # Update temperature if provided
+        if temperature is not None:
+            print(f"[P1-UPDATE] Updating temperature: {self.llm.temperature} -> {temperature}")
+            self.llm.temperature = temperature
+        
+        # Update top_p if provided
+        if top_p is not None:
+            print(f"[P1-UPDATE] Updating top_p: {getattr(self.llm, 'top_p', 'NOT SET')} -> {top_p}")
+            # For Ollama/ChatOpenAI, top_p is typically in model_kwargs
+            if not hasattr(self.llm, 'model_kwargs') or self.llm.model_kwargs is None:
+                self.llm.model_kwargs = {}
+            self.llm.model_kwargs['top_p'] = top_p
+        
+        # Verify updates
+        print(f"[P1-UPDATE] After update - temperature: {self.llm.temperature}")
+        print(f"[P1-UPDATE] After update - top_p: {getattr(self.llm, 'top_p', getattr(self.llm, 'model_kwargs', {}).get('top_p', 'NOT SET'))}")
+        print(f"{'='*70}\n")
+
+    
 
     def render_chest_observation(self):
         chests = []
@@ -100,7 +139,7 @@ class ActionAgent:
         return system_message
 
     def render_human_message(
-        self, *, events, code="", task="", context="", critique=""
+        self, *, events, code="", task="", context="", critique="", compressed_memory=""
     ):
         chat_messages = []
         error_messages = []
@@ -128,6 +167,11 @@ class ActionAgent:
                 assert i == len(events) - 1, "observe must be the last event"
 
         observation = ""
+        
+        # ========== HISTORICAL COMPRESSION (Phase 1) ==========
+        if compressed_memory:
+            observation += f"{compressed_memory}\n\n"
+        # =======================================================
 
         if code:
             observation += f"Code from the last round:\n{code}\n\n"
@@ -168,6 +212,14 @@ class ActionAgent:
         observation += f"Health: {health:.1f}/20\n\n"
 
         observation += f"Hunger: {hunger:.1f}/20\n\n"
+
+        # ============ Priority 2: Position Data Validation ============
+        print(f"\n[P2-RENDER] render_human_message position info:")
+        print(f"[P2-RENDER] Position from events: {position}")
+        print(f"[P2-RENDER] Total events: {len(events)}")
+        if len(events) > 1:
+            print(f"[P2-RENDER] Last event type: {events[-1][0]}")
+        # ============ Priority 2: Validation End ============
 
         observation += f"Position: x={position['x']:.1f}, y={position['y']:.1f}, z={position['z']:.1f}\n\n"
 
@@ -254,6 +306,8 @@ class ActionAgent:
                 error = e
                 time.sleep(1)
         return f"Error parsing action response (before program execution): {error}"
+
+    
 
     def summarize_chatlog(self, events):
         def filter_item(message: str):

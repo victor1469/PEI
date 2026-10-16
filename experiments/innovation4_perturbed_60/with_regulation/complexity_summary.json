@@ -1,0 +1,17 @@
+{
+  "total_iterations": 10,
+  "total_skills_added": 57,
+  "unique_biomes": 1,
+  "unique_items": 7,
+  "avg_complexity": 1.1586114357270294,
+  "avg_stability": 0.9699180702254229,
+  "avg_instability": 0.03008192977457717,
+  "avg_objective": 1.1435704708397407,
+  "current_temperature": 0.03260553979533166,
+  "current_top_p": 0.965204027248455,
+  "current_planning_depth": 1,
+  "final_complexity": 1.2119999999776758,
+  "final_stability": 0.9755747689841117,
+  "final_objective": 1.1997873844697318,
+  "intervention_count": 0
+}

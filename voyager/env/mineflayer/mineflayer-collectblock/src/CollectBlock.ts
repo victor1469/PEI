@@ -68,11 +68,11 @@ async function collectAll(
                             // @ts-ignore
                         } else if (err.name === "NoItem") {
                             const properties =
-                                bot.registry.blocksByName[closest.name];
+                                bot.registry.blocksByName[closest.name!];
                             const leastTool = Object.keys(
                                 properties.harvestTools
                             )[0];
-                            const item = bot.registry.items[leastTool];
+                            const item = leastTool != null ? bot.registry.items[leastTool] : undefined;
                             bot.chat(
                                 `I need at least a ${item.name} to mine ${closest.name}!  Skip it!`
                             );
@@ -191,7 +191,7 @@ async function mineBlock(
 
     await bot.tool.equipForBlock(block, equipToolOptions);
 
-    if (!block.canHarvest(bot.heldItem ? bot.heldItem.type : bot.heldItem)) {
+    if (!block.canHarvest(bot.heldItem ? bot.heldItem.type : 0)) {
         options.targets.removeTarget(block);
         throw error("NoItem", "Bot does not have a harvestable tool!");
     }
@@ -206,7 +206,7 @@ async function mineBlock(
         }
     });
     try {
-        await bot.dig(block);
+        await (bot.dig as any)(block);
         // Waiting for items to drop
         await new Promise<void>((resolve) => {
             let remainingTicks = 10;
@@ -399,7 +399,6 @@ export class CollectBlock {
         } catch (err) {
             this.targets.clear();
             // Ignore path stopped error for cancelTask to work properly (imo we shouldn't throw any pathing errors)
-            // @ts-expect-error
             if (err.name !== "PathStopped") throw err;
         } finally {
             // @ts-expect-error

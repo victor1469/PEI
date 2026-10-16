@@ -90,6 +90,7 @@ class VoyagerEnv(gym.Env):
                 else:
                     continue
             print(self.mineflayer.ready_line)
+            time.sleep(3)
             res = requests.post(
                 f"{self.server}/start",
                 json=self.reset_options,

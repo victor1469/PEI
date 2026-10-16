@@ -1,0 +1,28 @@
+{
+  "mode": "with_regulation",
+  "iterations": 60,
+  "elapsed_seconds": 1059.2526397705078,
+  "completed_count": 0,
+  "failed_count": 0,
+  "skills_count": 0,
+  "completed_tasks": [],
+  "failed_tasks": [],
+  "timestamp": "2026-09-21T18:35:10.704253",
+  "complexity": {
+    "total_iterations": 10,
+    "total_skills_added": 60,
+    "unique_biomes": 1,
+    "unique_items": 7,
+    "avg_complexity": 1.0917822195808786,
+    "avg_stability": 0.9047782619520941,
+    "avg_instability": 0.09522173804790589,
+    "avg_objective": 1.044171350556926,
+    "current_temperature": 0.037825452505076046,
+    "current_top_p": 0.959929457867724,
+    "current_planning_depth": 1,
+    "final_complexity": 1.3398738448982344,
+    "final_stability": 0.8360252310158883,
+    "final_objective": 1.2578864604061786,
+    "intervention_count": 0
+  }
+}

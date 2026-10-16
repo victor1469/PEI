@@ -1,0 +1,1362 @@
+{
+  "M_t": {
+    "skill_tree_progress": {
+      "max_tier_unlocked": 2,
+      "tier_distribution": {
+        "0": 3,
+        "1": 5,
+        "2": 3,
+        "3": 0,
+        "4": 0
+      },
+      "progression_vector": [
+        3,
+        5,
+        3,
+        0,
+        0
+      ]
+    },
+    "exploration_gradient": {
+      "dominant_transitions": [
+        [
+          "mining\u2192mining",
+          6
+        ],
+        [
+          "mining\u2192crafting",
+          2
+        ],
+        [
+          "crafting\u2192mining",
+          2
+        ],
+        [
+          "crafting\u2192crafting",
+          1
+        ],
+        [
+          "mining\u2192combat",
+          1
+        ]
+      ],
+      "exploration_momentum": "diverse"
+    },
+    "failure_patterns": {
+      "failure_rate": 0.167,
+      "failure_distribution": {
+        "mining": 2,
+        "combat": 1
+      },
+      "repeated_failures": []
+    },
+    "capability_frontier": {
+      "crafting": {
+        "success_rate": 1.0,
+        "mastery_level": "mastered",
+        "attempts": 4
+      },
+      "survival": {
+        "success_rate": 1.0,
+        "mastery_level": "learning",
+        "attempts": 1
+      },
+      "mining": {
+        "success_rate": 0.82,
+        "mastery_level": "mastered",
+        "attempts": 11
+      },
+      "combat": {
+        "success_rate": 0.5,
+        "mastery_level": "learning",
+        "attempts": 2
+      }
+    },
+    "policy_diversity_score": 0.736,
+    "compression_ratio": 18
+  },
+  "policy_history": [
+    {
+      "step": 1,
+      "M_t": {
+        "skill_tree_progress": {
+          "max_tier_unlocked": 2,
+          "tier_distribution": {
+            "0": 3,
+            "1": 5,
+            "2": 3,
+            "3": 0,
+            "4": 0
+          },
+          "progression_vector": [
+            3,
+            5,
+            3,
+            0,
+            0
+          ]
+        },
+        "exploration_gradient": {
+          "dominant_transitions": [
+            [
+              "mining\u2192mining",
+              6
+            ],
+            [
+              "mining\u2192crafting",
+              2
+            ],
+            [
+              "crafting\u2192mining",
+              2
+            ],
+            [
+              "crafting\u2192crafting",
+              1
+            ],
+            [
+              "mining\u2192combat",
+              1
+            ]
+          ],
+          "exploration_momentum": "diverse"
+        },
+        "failure_patterns": {
+          "failure_rate": 0.167,
+          "failure_distribution": {
+            "mining": 2,
+            "combat": 1
+          },
+          "repeated_failures": []
+        },
+        "capability_frontier": {
+          "crafting": {
+            "success_rate": 1.0,
+            "mastery_level": "mastered",
+            "attempts": 4
+          },
+          "survival": {
+            "success_rate": 1.0,
+            "mastery_level": "learning",
+            "attempts": 1
+          },
+          "mining": {
+            "success_rate": 0.82,
+            "mastery_level": "mastered",
+            "attempts": 11
+          },
+          "combat": {
+            "success_rate": 0.5,
+            "mastery_level": "learning",
+            "attempts": 2
+          }
+        },
+        "policy_diversity_score": 0.736,
+        "compression_ratio": 18
+      },
+      "E_t_summary": {
+        "biome": "forest",
+        "items": 4,
+        "health": 20.0
+      },
+      "pi_t": "progression: advance ['survival', 'combat'] | expertise: aim for diamond-tier | env_adapt_forest: leverage wood abundance"
+    },
+    {
+      "step": 2,
+      "M_t": {
+        "skill_tree_progress": {
+          "max_tier_unlocked": 2,
+          "tier_distribution": {
+            "0": 3,
+            "1": 5,
+            "2": 3,
+            "3": 0,
+            "4": 0
+          },
+          "progression_vector": [
+            3,
+            5,
+            3,
+            0,
+            0
+          ]
+        },
+        "exploration_gradient": {
+          "dominant_transitions": [
+            [
+              "mining\u2192mining",
+              6
+            ],
+            [
+              "mining\u2192crafting",
+              2
+            ],
+            [
+              "crafting\u2192mining",
+              2
+            ],
+            [
+              "crafting\u2192crafting",
+              1
+            ],
+            [
+              "mining\u2192combat",
+              1
+            ]
+          ],
+          "exploration_momentum": "diverse"
+        },
+        "failure_patterns": {
+          "failure_rate": 0.167,
+          "failure_distribution": {
+            "mining": 2,
+            "combat": 1
+          },
+          "repeated_failures": []
+        },
+        "capability_frontier": {
+          "crafting": {
+            "success_rate": 1.0,
+            "mastery_level": "mastered",
+            "attempts": 4
+          },
+          "survival": {
+            "success_rate": 1.0,
+            "mastery_level": "learning",
+            "attempts": 1
+          },
+          "mining": {
+            "success_rate": 0.82,
+            "mastery_level": "mastered",
+            "attempts": 11
+          },
+          "combat": {
+            "success_rate": 0.5,
+            "mastery_level": "learning",
+            "attempts": 2
+          }
+        },
+        "policy_diversity_score": 0.736,
+        "compression_ratio": 18
+      },
+      "E_t_summary": {
+        "biome": "desert",
+        "items": 4,
+        "health": 20.0
+      },
+      "pi_t": "progression: advance ['survival', 'combat'] | expertise: aim for diamond-tier | env_adapt_desert: exploit sand/cactus, seek underground"
+    },
+    {
+      "step": 3,
+      "M_t": {
+        "skill_tree_progress": {
+          "max_tier_unlocked": 2,
+          "tier_distribution": {
+            "0": 3,
+            "1": 5,
+            "2": 3,
+            "3": 0,
+            "4": 0
+          },
+          "progression_vector": [
+            3,
+            5,
+            3,
+            0,
+            0
+          ]
+        },
+        "exploration_gradient": {
+          "dominant_transitions": [
+            [
+              "mining\u2192mining",
+              6
+            ],
+            [
+              "mining\u2192crafting",
+              2
+            ],
+            [
+              "crafting\u2192mining",
+              2
+            ],
+            [
+              "crafting\u2192crafting",
+              1
+            ],
+            [
+              "mining\u2192combat",
+              1
+            ]
+          ],
+          "exploration_momentum": "diverse"
+        },
+        "failure_patterns": {
+          "failure_rate": 0.167,
+          "failure_distribution": {
+            "mining": 2,
+            "combat": 1
+          },
+          "repeated_failures": []
+        },
+        "capability_frontier": {
+          "crafting": {
+            "success_rate": 1.0,
+            "mastery_level": "mastered",
+            "attempts": 4
+          },
+          "survival": {
+            "success_rate": 1.0,
+            "mastery_level": "learning",
+            "attempts": 1
+          },
+          "mining": {
+            "success_rate": 0.82,
+            "mastery_level": "mastered",
+            "attempts": 11
+          },
+          "combat": {
+            "success_rate": 0.5,
+            "mastery_level": "learning",
+            "attempts": 2
+          }
+        },
+        "policy_diversity_score": 0.736,
+        "compression_ratio": 18
+      },
+      "E_t_summary": {
+        "biome": "underground",
+        "items": 4,
+        "health": 12.0
+      },
+      "pi_t": "progression: advance ['survival', 'combat'] | expertise: aim for diamond-tier | env_adapt_cave: prioritize mining & lighting"
+    },
+    {
+      "step": 4,
+      "M_t": {
+        "skill_tree_progress": {
+          "max_tier_unlocked": 2,
+          "tier_distribution": {
+            "0": 3,
+            "1": 5,
+            "2": 3,
+            "3": 0,
+            "4": 0
+          },
+          "progression_vector": [
+            3,
+            5,
+            3,
+            0,
+            0
+          ]
+        },
+        "exploration_gradient": {
+          "dominant_transitions": [
+            [
+              "mining\u2192mining",
+              6
+            ],
+            [
+              "mining\u2192crafting",
+              2
+            ],
+            [
+              "crafting\u2192mining",
+              2
+            ],
+            [
+              "crafting\u2192crafting",
+              1
+            ],
+            [
+              "mining\u2192combat",
+              1
+            ]
+          ],
+          "exploration_momentum": "diverse"
+        },
+        "failure_patterns": {
+          "failure_rate": 0.167,
+          "failure_distribution": {
+            "mining": 2,
+            "combat": 1
+          },
+          "repeated_failures": []
+        },
+        "capability_frontier": {
+          "crafting": {
+            "success_rate": 1.0,
+            "mastery_level": "mastered",
+            "attempts": 4
+          },
+          "survival": {
+            "success_rate": 1.0,
+            "mastery_level": "learning",
+            "attempts": 1
+          },
+          "mining": {
+            "success_rate": 0.82,
+            "mastery_level": "mastered",
+            "attempts": 11
+          },
+          "combat": {
+            "success_rate": 0.5,
+            "mastery_level": "learning",
+            "attempts": 2
+          }
+        },
+        "policy_diversity_score": 0.736,
+        "compression_ratio": 18
+      },
+      "E_t_summary": {
+        "biome": "plains",
+        "items": 3,
+        "health": 20.0
+      },
+      "pi_t": "progression: advance ['survival', 'combat'] | expertise: aim for diamond-tier | env_adapt_plains: farming & exploration"
+    },
+    {
+      "step": 5,
+      "M_t": {
+        "skill_tree_progress": {
+          "max_tier_unlocked": 2,
+          "tier_distribution": {
+            "0": 3,
+            "1": 5,
+            "2": 3,
+            "3": 0,
+            "4": 0
+          },
+          "progression_vector": [
+            3,
+            5,
+            3,
+            0,
+            0
+          ]
+        },
+        "exploration_gradient": {
+          "dominant_transitions": [
+            [
+              "mining\u2192mining",
+              6
+            ],
+            [
+              "mining\u2192crafting",
+              2
+            ],
+            [
+              "crafting\u2192mining",
+              2
+            ],
+            [
+              "crafting\u2192crafting",
+              1
+            ],
+            [
+              "mining\u2192combat",
+              1
+            ]
+          ],
+          "exploration_momentum": "diverse"
+        },
+        "failure_patterns": {
+          "failure_rate": 0.167,
+          "failure_distribution": {
+            "mining": 2,
+            "combat": 1
+          },
+          "repeated_failures": []
+        },
+        "capability_frontier": {
+          "crafting": {
+            "success_rate": 1.0,
+            "mastery_level": "mastered",
+            "attempts": 4
+          },
+          "survival": {
+            "success_rate": 1.0,
+            "mastery_level": "learning",
+            "attempts": 1
+          },
+          "mining": {
+            "success_rate": 0.82,
+            "mastery_level": "mastered",
+            "attempts": 11
+          },
+          "combat": {
+            "success_rate": 0.5,
+            "mastery_level": "learning",
+            "attempts": 2
+          }
+        },
+        "policy_diversity_score": 0.736,
+        "compression_ratio": 18
+      },
+      "E_t_summary": {
+        "biome": "ocean",
+        "items": 3,
+        "health": 20.0
+      },
+      "pi_t": "progression: advance ['survival', 'combat'] | expertise: aim for diamond-tier | env_adapt_ocean: fishing & coastal resources"
+    },
+    {
+      "step": 6,
+      "M_t": {
+        "skill_tree_progress": {
+          "max_tier_unlocked": 2,
+          "tier_distribution": {
+            "0": 3,
+            "1": 5,
+            "2": 3,
+            "3": 0,
+            "4": 0
+          },
+          "progression_vector": [
+            3,
+            5,
+            3,
+            0,
+            0
+          ]
+        },
+        "exploration_gradient": {
+          "dominant_transitions": [
+            [
+              "mining\u2192mining",
+              6
+            ],
+            [
+              "mining\u2192crafting",
+              2
+            ],
+            [
+              "crafting\u2192mining",
+              2
+            ],
+            [
+              "crafting\u2192crafting",
+              1
+            ],
+            [
+              "mining\u2192combat",
+              1
+            ]
+          ],
+          "exploration_momentum": "diverse"
+        },
+        "failure_patterns": {
+          "failure_rate": 0.167,
+          "failure_distribution": {
+            "mining": 2,
+            "combat": 1
+          },
+          "repeated_failures": []
+        },
+        "capability_frontier": {
+          "crafting": {
+            "success_rate": 1.0,
+            "mastery_level": "mastered",
+            "attempts": 4
+          },
+          "survival": {
+            "success_rate": 1.0,
+            "mastery_level": "learning",
+            "attempts": 1
+          },
+          "mining": {
+            "success_rate": 0.82,
+            "mastery_level": "mastered",
+            "attempts": 11
+          },
+          "combat": {
+            "success_rate": 0.5,
+            "mastery_level": "learning",
+            "attempts": 2
+          }
+        },
+        "policy_diversity_score": 0.736,
+        "compression_ratio": 18
+      },
+      "E_t_summary": {
+        "biome": "forest",
+        "items": 4,
+        "health": 20.0
+      },
+      "pi_t": "progression: advance ['survival', 'combat'] | expertise: aim for diamond-tier | env_adapt_forest: leverage wood abundance"
+    },
+    {
+      "step": 7,
+      "M_t": {
+        "skill_tree_progress": {
+          "max_tier_unlocked": 2,
+          "tier_distribution": {
+            "0": 3,
+            "1": 5,
+            "2": 3,
+            "3": 0,
+            "4": 0
+          },
+          "progression_vector": [
+            3,
+            5,
+            3,
+            0,
+            0
+          ]
+        },
+        "exploration_gradient": {
+          "dominant_transitions": [
+            [
+              "mining\u2192mining",
+              6
+            ],
+            [
+              "mining\u2192crafting",
+              2
+            ],
+            [
+              "crafting\u2192mining",
+              2
+            ],
+            [
+              "crafting\u2192crafting",
+              1
+            ],
+            [
+              "mining\u2192combat",
+              1
+            ]
+          ],
+          "exploration_momentum": "diverse"
+        },
+        "failure_patterns": {
+          "failure_rate": 0.167,
+          "failure_distribution": {
+            "mining": 2,
+            "combat": 1
+          },
+          "repeated_failures": []
+        },
+        "capability_frontier": {
+          "crafting": {
+            "success_rate": 1.0,
+            "mastery_level": "mastered",
+            "attempts": 4
+          },
+          "survival": {
+            "success_rate": 1.0,
+            "mastery_level": "learning",
+            "attempts": 1
+          },
+          "mining": {
+            "success_rate": 0.82,
+            "mastery_level": "mastered",
+            "attempts": 11
+          },
+          "combat": {
+            "success_rate": 0.5,
+            "mastery_level": "learning",
+            "attempts": 2
+          }
+        },
+        "policy_diversity_score": 0.736,
+        "compression_ratio": 18
+      },
+      "E_t_summary": {
+        "biome": "forest",
+        "items": 4,
+        "health": 20.0
+      },
+      "pi_t": "progression: advance ['survival', 'combat'] | expertise: aim for diamond-tier | env_adapt_forest: leverage wood abundance"
+    },
+    {
+      "step": 8,
+      "M_t": {
+        "skill_tree_progress": {
+          "max_tier_unlocked": 2,
+          "tier_distribution": {
+            "0": 3,
+            "1": 5,
+            "2": 3,
+            "3": 0,
+            "4": 0
+          },
+          "progression_vector": [
+            3,
+            5,
+            3,
+            0,
+            0
+          ]
+        },
+        "exploration_gradient": {
+          "dominant_transitions": [
+            [
+              "mining\u2192mining",
+              6
+            ],
+            [
+              "mining\u2192crafting",
+              2
+            ],
+            [
+              "crafting\u2192mining",
+              2
+            ],
+            [
+              "crafting\u2192crafting",
+              1
+            ],
+            [
+              "mining\u2192combat",
+              1
+            ]
+          ],
+          "exploration_momentum": "diverse"
+        },
+        "failure_patterns": {
+          "failure_rate": 0.167,
+          "failure_distribution": {
+            "mining": 2,
+            "combat": 1
+          },
+          "repeated_failures": []
+        },
+        "capability_frontier": {
+          "crafting": {
+            "success_rate": 1.0,
+            "mastery_level": "mastered",
+            "attempts": 4
+          },
+          "survival": {
+            "success_rate": 1.0,
+            "mastery_level": "learning",
+            "attempts": 1
+          },
+          "mining": {
+            "success_rate": 0.82,
+            "mastery_level": "mastered",
+            "attempts": 11
+          },
+          "combat": {
+            "success_rate": 0.5,
+            "mastery_level": "learning",
+            "attempts": 2
+          }
+        },
+        "policy_diversity_score": 0.736,
+        "compression_ratio": 18
+      },
+      "E_t_summary": {
+        "biome": "desert",
+        "items": 4,
+        "health": 20.0
+      },
+      "pi_t": "progression: advance ['survival', 'combat'] | expertise: aim for diamond-tier | env_adapt_desert: exploit sand/cactus, seek underground"
+    },
+    {
+      "step": 9,
+      "M_t": {
+        "skill_tree_progress": {
+          "max_tier_unlocked": 2,
+          "tier_distribution": {
+            "0": 3,
+            "1": 5,
+            "2": 3,
+            "3": 0,
+            "4": 0
+          },
+          "progression_vector": [
+            3,
+            5,
+            3,
+            0,
+            0
+          ]
+        },
+        "exploration_gradient": {
+          "dominant_transitions": [
+            [
+              "mining\u2192mining",
+              6
+            ],
+            [
+              "mining\u2192crafting",
+              2
+            ],
+            [
+              "crafting\u2192mining",
+              2
+            ],
+            [
+              "crafting\u2192crafting",
+              1
+            ],
+            [
+              "mining\u2192combat",
+              1
+            ]
+          ],
+          "exploration_momentum": "diverse"
+        },
+        "failure_patterns": {
+          "failure_rate": 0.167,
+          "failure_distribution": {
+            "mining": 2,
+            "combat": 1
+          },
+          "repeated_failures": []
+        },
+        "capability_frontier": {
+          "crafting": {
+            "success_rate": 1.0,
+            "mastery_level": "mastered",
+            "attempts": 4
+          },
+          "survival": {
+            "success_rate": 1.0,
+            "mastery_level": "learning",
+            "attempts": 1
+          },
+          "mining": {
+            "success_rate": 0.82,
+            "mastery_level": "mastered",
+            "attempts": 11
+          },
+          "combat": {
+            "success_rate": 0.5,
+            "mastery_level": "learning",
+            "attempts": 2
+          }
+        },
+        "policy_diversity_score": 0.736,
+        "compression_ratio": 18
+      },
+      "E_t_summary": {
+        "biome": "desert",
+        "items": 4,
+        "health": 20.0
+      },
+      "pi_t": "progression: advance ['survival', 'combat'] | expertise: aim for diamond-tier | env_adapt_desert: exploit sand/cactus, seek underground"
+    },
+    {
+      "step": 10,
+      "M_t": {
+        "skill_tree_progress": {
+          "max_tier_unlocked": 2,
+          "tier_distribution": {
+            "0": 3,
+            "1": 5,
+            "2": 3,
+            "3": 0,
+            "4": 0
+          },
+          "progression_vector": [
+            3,
+            5,
+            3,
+            0,
+            0
+          ]
+        },
+        "exploration_gradient": {
+          "dominant_transitions": [
+            [
+              "mining\u2192mining",
+              6
+            ],
+            [
+              "mining\u2192crafting",
+              2
+            ],
+            [
+              "crafting\u2192mining",
+              2
+            ],
+            [
+              "crafting\u2192crafting",
+              1
+            ],
+            [
+              "mining\u2192combat",
+              1
+            ]
+          ],
+          "exploration_momentum": "diverse"
+        },
+        "failure_patterns": {
+          "failure_rate": 0.167,
+          "failure_distribution": {
+            "mining": 2,
+            "combat": 1
+          },
+          "repeated_failures": []
+        },
+        "capability_frontier": {
+          "crafting": {
+            "success_rate": 1.0,
+            "mastery_level": "mastered",
+            "attempts": 4
+          },
+          "survival": {
+            "success_rate": 1.0,
+            "mastery_level": "learning",
+            "attempts": 1
+          },
+          "mining": {
+            "success_rate": 0.82,
+            "mastery_level": "mastered",
+            "attempts": 11
+          },
+          "combat": {
+            "success_rate": 0.5,
+            "mastery_level": "learning",
+            "attempts": 2
+          }
+        },
+        "policy_diversity_score": 0.736,
+        "compression_ratio": 18
+      },
+      "E_t_summary": {
+        "biome": "underground",
+        "items": 4,
+        "health": 12.0
+      },
+      "pi_t": "progression: advance ['survival', 'combat'] | expertise: aim for diamond-tier | env_adapt_cave: prioritize mining & lighting"
+    },
+    {
+      "step": 11,
+      "M_t": {
+        "skill_tree_progress": {
+          "max_tier_unlocked": 2,
+          "tier_distribution": {
+            "0": 3,
+            "1": 5,
+            "2": 3,
+            "3": 0,
+            "4": 0
+          },
+          "progression_vector": [
+            3,
+            5,
+            3,
+            0,
+            0
+          ]
+        },
+        "exploration_gradient": {
+          "dominant_transitions": [
+            [
+              "mining\u2192mining",
+              6
+            ],
+            [
+              "mining\u2192crafting",
+              2
+            ],
+            [
+              "crafting\u2192mining",
+              2
+            ],
+            [
+              "crafting\u2192crafting",
+              1
+            ],
+            [
+              "mining\u2192combat",
+              1
+            ]
+          ],
+          "exploration_momentum": "diverse"
+        },
+        "failure_patterns": {
+          "failure_rate": 0.167,
+          "failure_distribution": {
+            "mining": 2,
+            "combat": 1
+          },
+          "repeated_failures": []
+        },
+        "capability_frontier": {
+          "crafting": {
+            "success_rate": 1.0,
+            "mastery_level": "mastered",
+            "attempts": 4
+          },
+          "survival": {
+            "success_rate": 1.0,
+            "mastery_level": "learning",
+            "attempts": 1
+          },
+          "mining": {
+            "success_rate": 0.82,
+            "mastery_level": "mastered",
+            "attempts": 11
+          },
+          "combat": {
+            "success_rate": 0.5,
+            "mastery_level": "learning",
+            "attempts": 2
+          }
+        },
+        "policy_diversity_score": 0.736,
+        "compression_ratio": 18
+      },
+      "E_t_summary": {
+        "biome": "underground",
+        "items": 4,
+        "health": 12.0
+      },
+      "pi_t": "progression: advance ['survival', 'combat'] | expertise: aim for diamond-tier | env_adapt_cave: prioritize mining & lighting"
+    },
+    {
+      "step": 12,
+      "M_t": {
+        "skill_tree_progress": {
+          "max_tier_unlocked": 2,
+          "tier_distribution": {
+            "0": 3,
+            "1": 5,
+            "2": 3,
+            "3": 0,
+            "4": 0
+          },
+          "progression_vector": [
+            3,
+            5,
+            3,
+            0,
+            0
+          ]
+        },
+        "exploration_gradient": {
+          "dominant_transitions": [
+            [
+              "mining\u2192mining",
+              6
+            ],
+            [
+              "mining\u2192crafting",
+              2
+            ],
+            [
+              "crafting\u2192mining",
+              2
+            ],
+            [
+              "crafting\u2192crafting",
+              1
+            ],
+            [
+              "mining\u2192combat",
+              1
+            ]
+          ],
+          "exploration_momentum": "diverse"
+        },
+        "failure_patterns": {
+          "failure_rate": 0.167,
+          "failure_distribution": {
+            "mining": 2,
+            "combat": 1
+          },
+          "repeated_failures": []
+        },
+        "capability_frontier": {
+          "crafting": {
+            "success_rate": 1.0,
+            "mastery_level": "mastered",
+            "attempts": 4
+          },
+          "survival": {
+            "success_rate": 1.0,
+            "mastery_level": "learning",
+            "attempts": 1
+          },
+          "mining": {
+            "success_rate": 0.82,
+            "mastery_level": "mastered",
+            "attempts": 11
+          },
+          "combat": {
+            "success_rate": 0.5,
+            "mastery_level": "learning",
+            "attempts": 2
+          }
+        },
+        "policy_diversity_score": 0.736,
+        "compression_ratio": 18
+      },
+      "E_t_summary": {
+        "biome": "plains",
+        "items": 3,
+        "health": 20.0
+      },
+      "pi_t": "progression: advance ['survival', 'combat'] | expertise: aim for diamond-tier | env_adapt_plains: farming & exploration"
+    },
+    {
+      "step": 13,
+      "M_t": {
+        "skill_tree_progress": {
+          "max_tier_unlocked": 2,
+          "tier_distribution": {
+            "0": 3,
+            "1": 5,
+            "2": 3,
+            "3": 0,
+            "4": 0
+          },
+          "progression_vector": [
+            3,
+            5,
+            3,
+            0,
+            0
+          ]
+        },
+        "exploration_gradient": {
+          "dominant_transitions": [
+            [
+              "mining\u2192mining",
+              6
+            ],
+            [
+              "mining\u2192crafting",
+              2
+            ],
+            [
+              "crafting\u2192mining",
+              2
+            ],
+            [
+              "crafting\u2192crafting",
+              1
+            ],
+            [
+              "mining\u2192combat",
+              1
+            ]
+          ],
+          "exploration_momentum": "diverse"
+        },
+        "failure_patterns": {
+          "failure_rate": 0.167,
+          "failure_distribution": {
+            "mining": 2,
+            "combat": 1
+          },
+          "repeated_failures": []
+        },
+        "capability_frontier": {
+          "crafting": {
+            "success_rate": 1.0,
+            "mastery_level": "mastered",
+            "attempts": 4
+          },
+          "survival": {
+            "success_rate": 1.0,
+            "mastery_level": "learning",
+            "attempts": 1
+          },
+          "mining": {
+            "success_rate": 0.82,
+            "mastery_level": "mastered",
+            "attempts": 11
+          },
+          "combat": {
+            "success_rate": 0.5,
+            "mastery_level": "learning",
+            "attempts": 2
+          }
+        },
+        "policy_diversity_score": 0.736,
+        "compression_ratio": 18
+      },
+      "E_t_summary": {
+        "biome": "plains",
+        "items": 3,
+        "health": 20.0
+      },
+      "pi_t": "progression: advance ['survival', 'combat'] | expertise: aim for diamond-tier | env_adapt_plains: farming & exploration"
+    },
+    {
+      "step": 14,
+      "M_t": {
+        "skill_tree_progress": {
+          "max_tier_unlocked": 2,
+          "tier_distribution": {
+            "0": 3,
+            "1": 5,
+            "2": 3,
+            "3": 0,
+            "4": 0
+          },
+          "progression_vector": [
+            3,
+            5,
+            3,
+            0,
+            0
+          ]
+        },
+        "exploration_gradient": {
+          "dominant_transitions": [
+            [
+              "mining\u2192mining",
+              6
+            ],
+            [
+              "mining\u2192crafting",
+              2
+            ],
+            [
+              "crafting\u2192mining",
+              2
+            ],
+            [
+              "crafting\u2192crafting",
+              1
+            ],
+            [
+              "mining\u2192combat",
+              1
+            ]
+          ],
+          "exploration_momentum": "diverse"
+        },
+        "failure_patterns": {
+          "failure_rate": 0.167,
+          "failure_distribution": {
+            "mining": 2,
+            "combat": 1
+          },
+          "repeated_failures": []
+        },
+        "capability_frontier": {
+          "crafting": {
+            "success_rate": 1.0,
+            "mastery_level": "mastered",
+            "attempts": 4
+          },
+          "survival": {
+            "success_rate": 1.0,
+            "mastery_level": "learning",
+            "attempts": 1
+          },
+          "mining": {
+            "success_rate": 0.82,
+            "mastery_level": "mastered",
+            "attempts": 11
+          },
+          "combat": {
+            "success_rate": 0.5,
+            "mastery_level": "learning",
+            "attempts": 2
+          }
+        },
+        "policy_diversity_score": 0.736,
+        "compression_ratio": 18
+      },
+      "E_t_summary": {
+        "biome": "ocean",
+        "items": 3,
+        "health": 20.0
+      },
+      "pi_t": "progression: advance ['survival', 'combat'] | expertise: aim for diamond-tier | env_adapt_ocean: fishing & coastal resources"
+    },
+    {
+      "step": 15,
+      "M_t": {
+        "skill_tree_progress": {
+          "max_tier_unlocked": 2,
+          "tier_distribution": {
+            "0": 3,
+            "1": 5,
+            "2": 3,
+            "3": 0,
+            "4": 0
+          },
+          "progression_vector": [
+            3,
+            5,
+            3,
+            0,
+            0
+          ]
+        },
+        "exploration_gradient": {
+          "dominant_transitions": [
+            [
+              "mining\u2192mining",
+              6
+            ],
+            [
+              "mining\u2192crafting",
+              2
+            ],
+            [
+              "crafting\u2192mining",
+              2
+            ],
+            [
+              "crafting\u2192crafting",
+              1
+            ],
+            [
+              "mining\u2192combat",
+              1
+            ]
+          ],
+          "exploration_momentum": "diverse"
+        },
+        "failure_patterns": {
+          "failure_rate": 0.167,
+          "failure_distribution": {
+            "mining": 2,
+            "combat": 1
+          },
+          "repeated_failures": []
+        },
+        "capability_frontier": {
+          "crafting": {
+            "success_rate": 1.0,
+            "mastery_level": "mastered",
+            "attempts": 4
+          },
+          "survival": {
+            "success_rate": 1.0,
+            "mastery_level": "learning",
+            "attempts": 1
+          },
+          "mining": {
+            "success_rate": 0.82,
+            "mastery_level": "mastered",
+            "attempts": 11
+          },
+          "combat": {
+            "success_rate": 0.5,
+            "mastery_level": "learning",
+            "attempts": 2
+          }
+        },
+        "policy_diversity_score": 0.736,
+        "compression_ratio": 18
+      },
+      "E_t_summary": {
+        "biome": "ocean",
+        "items": 3,
+        "health": 20.0
+      },
+      "pi_t": "progression: advance ['survival', 'combat'] | expertise: aim for diamond-tier | env_adapt_ocean: fishing & coastal resources"
+    }
+  ],
+  "metrics": {
+    "unique_policies": 5,
+    "env_correlation": 1.0,
+    "max_tier": 2,
+    "diversity": 0.736,
+    "compression_ratio": 2.8391167192429023
+  }
+}

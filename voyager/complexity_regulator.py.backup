@@ -1,0 +1,317 @@
+"""
+Complexity Regulation Module
+论文 §14.5 实现: J = alpha*C_t - beta*U_t, s.t. S_t > tau
+"""
+
+import math
+import json
+import os
+from collections import Counter, deque
+from typing import Dict, List, Any, Optional
+import numpy as np
+
+
+class ComplexityRegulator:
+    """
+    复杂度调节器：计算世界状态复杂度 C_t 和稳定性 S_t，
+    动态调节 LLM 参数 (temperature, top_p, planning_depth)
+    """
+
+    def __init__(
+        self,
+        alpha: float = 1.0,         # 复杂度增益系数
+        beta: float = 0.5,          # 不稳定性惩罚系数
+        tau: float = 0.3,           # 稳定性阈值
+        lambda_mi: float = 0.5,     # 互信息权重 (论文 C_t = H(W_t) + lambda*I(A_t;E_t))
+        history_window: int = 10,   # 滑动窗口大小
+        ckpt_dir: str = "ckpt",
+        enable_regulation: bool = True,  # 消融实验开关
+    ):
+        self.alpha = alpha
+        self.beta = beta
+        self.tau = tau
+        self.lambda_mi = lambda_mi  # FIX #1: 原来是 lambda_reg = lambda_reg (未定义变量)
+        self.history_window = history_window
+        self.ckpt_dir = ckpt_dir
+        self.enable_regulation = enable_regulation  # FIX #2: 新增，voyager.py需要传这个参数
+
+        # 历史轨迹缓存
+        self.world_states = deque(maxlen=history_window)
+        self.complexity_history = deque(maxlen=history_window)
+        self.stability_history = deque(maxlen=history_window)
+        self.instability_history = deque(maxlen=history_window)
+        self.objective_history = deque(maxlen=history_window)
+
+        # LLM参数历史 (用于平滑过渡)
+        self.temperature_history = deque(maxlen=history_window)
+        self.top_p_history = deque(maxlen=history_window)
+        self.planning_depth_history = deque(maxlen=history_window)
+
+        # 当前调节参数 (平滑后的值)
+        self.current_temperature = 0.0
+        self.current_top_p = 1.0
+        self.current_planning_depth = 1
+
+        # 统计量
+        self.total_skills_added = 0
+        self.unique_biomes_visited = set()
+        self.unique_items_discovered = set()
+        self.task_success_history = deque(maxlen=history_window)
+        self.interaction_diversity = deque(maxlen=history_window)
+
+        # 日志文件
+        self.log_file = os.path.join(ckpt_dir, "complexity_regulation_log.jsonl")
+        os.makedirs(ckpt_dir, exist_ok=True)
+
+    # ==================== 论文公式实现 ====================
+
+    def compute_world_entropy(self, world_state: Dict):
+        """计算世界状态熵 H(W_t)"""
+        inventory = world_state.get("inventory", {}) or {}
+        items = list(inventory.keys()) if inventory else []
+
+        tier_counts = Counter()
+        for item in items:
+            item_lower = item.lower()
+            if any(x in item_lower for x in ["wooden", "oak", "birch", "spruce", "jungle", "acacia", "dark_oak", "mangrove"]):
+                tier_counts["wood"] += inventory[item]
+            elif any(x in item_lower for x in ["stone", "cobblestone"]):
+                tier_counts["stone"] += inventory[item]
+            elif "iron" in item_lower:
+                tier_counts["iron"] += inventory[item]
+            elif "gold" in item_lower:
+                tier_counts["gold"] += inventory[item]
+            elif "diamond" in item_lower:
+                tier_counts["diamond"] += inventory[item]
+            else:
+                tier_counts["other"] += inventory[item]
+
+        total = sum(tier_counts.values())
+        if total == 0:
+            skill_entropy = 0.0
+        else:
+            skill_entropy = -sum(
+                (count/total) * math.log2(count/total + 1e-10)
+                for count in tier_counts.values() if count > 0
+            )
+            skill_entropy = min(skill_entropy / 2.585, 1.0)
+
+        n_items = sum(inventory.values()) if inventory else 0
+        if n_items > 0:
+            item_counts = list(inventory.values())
+            simpson = 1 - sum((c/n_items)**2 for c in item_counts)
+        else:
+            simpson = 0.0
+
+        biome = world_state.get("biome", "unknown")
+        self.unique_biomes_visited.add(biome)
+        biome_coverage = len(self.unique_biomes_visited)
+        biome_score = min(biome_coverage / 10.0, 1.0)
+
+        H_W = 0.4 * skill_entropy + 0.4 * simpson + 0.2 * biome_score
+
+        return H_W, {
+            "skill_entropy": skill_entropy,
+            "simpson_diversity": simpson,
+            "biome_coverage": biome_coverage,
+            "biome_score": biome_score,
+        }
+
+    def compute_mutual_info(self, world_state: Dict, prev_state: Optional[Dict] = None):
+        """计算 I(A_t; E_t): 策略-环境互信息"""
+        if len(self.task_success_history) > 0:
+            success_rate = np.mean(list(self.task_success_history))
+        else:
+            success_rate = 0.5
+
+        env_change = 0.0
+        if prev_state is not None and self.world_states:
+            prev_inventory = set((prev_state.get("inventory") or {}).keys())
+            curr_inventory = set((world_state.get("inventory") or {}).keys())
+            if len(prev_inventory) > 0:
+                new_items = len(curr_inventory - prev_inventory)
+                env_change = new_items / max(len(prev_inventory), 1)
+            else:
+                env_change = 1.0 if curr_inventory else 0.0
+
+        I_AE = success_rate * (1 + env_change)
+        return min(I_AE, 2.0)
+
+    def compute_complexity(self, world_state: Dict):
+        """
+        C_t = H(W_t) + lambda_mi * I(A_t; E_t)
+        论文 §2.4 公式
+        FIX #3: 原来硬编码 lambda_mi = 0.5，现在用 self.lambda_mi
+        """
+        H_W, entropy_components = self.compute_world_entropy(world_state)
+        prev_state = self.world_states[-1] if self.world_states else None
+        I_AE = self.compute_mutual_info(world_state, prev_state)
+        C_t = H_W + self.lambda_mi * I_AE  # FIX #3: 用 self.lambda_mi 代替硬编码
+        self.complexity_history.append(C_t)
+        return C_t, {
+            "H_W": H_W,
+            "I_AE": I_AE,
+            **entropy_components,
+        }
+
+    def compute_instability(self, world_state: Dict):
+        """U_t: 系统不稳定性"""
+        if len(self.task_success_history) >= 3:
+            recent = list(self.task_success_history)[-3:]
+            failure_rate = 1 - np.mean(recent)
+        else:
+            failure_rate = 0.0
+
+        health = world_state.get("health", 20.0)
+        health_instability = max(0, (20.0 - health) / 20.0)
+
+        state_jump = 0.0
+        if len(self.complexity_history) >= 2:
+            recent_c = list(self.complexity_history)[-2:]
+            state_jump = abs(recent_c[-1] - recent_c[-2])
+
+        U_t = 0.5 * failure_rate + 0.3 * health_instability + 0.2 * min(state_jump, 1.0)
+        self.instability_history.append(U_t)
+
+        return U_t, {
+            "failure_rate": failure_rate,
+            "health_instability": health_instability,
+            "state_jump": state_jump,
+        }
+
+    def compute_stability(self, world_state: Dict) -> float:
+        """S_t = 1 - U_t"""
+        U_t, _ = self.compute_instability(world_state)
+        S_t = max(0.0, min(1.0, 1.0 - U_t))
+        self.stability_history.append(S_t)
+        return S_t
+
+    def compute_objective(self, world_state: Dict) -> Dict:  # FIX #4: 返回类型改为 Dict
+        """J = alpha * C_t - beta * U_t"""
+        C_t, complexity_components = self.compute_complexity(world_state)
+        U_t, instability_components = self.compute_instability(world_state)
+        S_t = self.compute_stability(world_state)
+        J = self.alpha * C_t - self.beta * U_t
+        self.objective_history.append(J)
+
+        return {
+            "J": J,
+            "C_t": C_t,
+            "U_t": U_t,
+            "S_t": S_t,
+            **complexity_components,
+            **instability_components,
+        }
+
+    # ==================== 参数调节 ====================
+
+    def regulate_llm_params(self, metrics: Dict) -> Dict:
+        """根据 J 值和 S_t 约束动态调节 LLM 参数"""
+        if not self.enable_regulation:
+            return {
+                "temperature": 0.0,
+                "top_p": 1.0,
+                "planning_depth": 1,
+                "intervention_active": False,
+                "metrics": metrics,
+            }
+
+        J = metrics["J"]
+        C_t = metrics["C_t"]
+        U_t = metrics["U_t"]
+        S_t = metrics["S_t"]
+
+        base_temp = 0.0
+        base_top_p = 1.0
+        base_depth = 1
+
+        if S_t < self.tau:
+            target_temp = max(0.0, base_temp - 0.1)
+            target_top_p = min(1.0, base_top_p - 0.1)
+            target_depth = max(1, base_depth - 1)
+            intervention_active = True
+        else:
+            # FIX #6: 用 self.lambda_mi 代替硬编码 0.5
+            J_max = self.alpha * (1 + self.lambda_mi * 2)
+            J_min = -self.beta
+            J_normalized = (J - J_min) / (J_max - J_min)
+            J_normalized = max(0.0, min(1.0, J_normalized))
+
+            if C_t < 0.3:
+                target_temp = base_temp + 0.3 * J_normalized
+            elif C_t < 0.7:
+                target_temp = base_temp + 0.15 * J_normalized
+            else:
+                target_temp = base_temp + 0.05 * J_normalized
+
+            target_top_p = base_top_p - 0.1 * (1 - J_normalized)
+            target_depth = base_depth + int(2 * J_normalized)
+            intervention_active = False
+
+        self.current_temperature = 0.7 * self.current_temperature + 0.3 * target_temp
+        self.current_top_p = 0.7 * self.current_top_p + 0.3 * target_top_p
+        self.current_planning_depth = int(0.7 * self.current_planning_depth + 0.3 * target_depth)
+
+        return {
+            "temperature": round(self.current_temperature, 3),
+            "top_p": round(self.current_top_p, 3),
+            "planning_depth": max(1, self.current_planning_depth),
+            "intervention_active": intervention_active,
+            "metrics": metrics,
+        }
+
+    # ==================== 外部接口 ====================
+
+    def update(self, world_state: Dict, task_info: Dict) -> Dict:
+        """每轮迭代调用，更新复杂度指标并返回调节参数"""
+        self.world_states.append(world_state)
+        self.task_success_history.append(1 if task_info.get("success", False) else 0)
+
+        inventory = world_state.get("inventory", {}) or {}
+        self.unique_items_discovered.update(inventory.keys())
+
+        if task_info.get("success", False):
+            self.total_skills_added += 1
+
+        metrics = self.compute_objective(world_state)
+        regulation = self.regulate_llm_params(metrics)
+
+        self._save_log(regulation)
+
+        return regulation
+
+    def _save_log(self, regulation: Dict):
+        """保存调节日志到JSONL文件"""
+        log_entry = {
+            "iteration": len(self.world_states),
+            "metrics": regulation["metrics"],
+            "temperature": regulation["temperature"],
+            "top_p": regulation["top_p"],
+            "planning_depth": regulation["planning_depth"],
+            "intervention_active": regulation["intervention_active"],
+        }
+        with open(self.log_file, "a", encoding="utf-8") as f:
+            f.write(json.dumps(log_entry) + "\n")
+
+    def get_summary(self) -> Dict:
+        """返回复杂度调节的统计摘要"""
+        # FIX #5: 把 numpy scalar 转成 Python float，避免 JSON 序列化报错
+        def to_float(val):
+            if hasattr(val, 'item'):
+                return float(val.item())
+            return float(val) if val is not None else 0.0
+
+        return {
+            "total_iterations": len(self.world_states),
+            "total_skills_added": self.total_skills_added,
+            "unique_biomes": len(self.unique_biomes_visited),
+            "unique_items": len(self.unique_items_discovered),
+            "avg_complexity": to_float(np.mean(list(self.complexity_history))) if self.complexity_history else 0.0,
+            "avg_stability": to_float(np.mean(list(self.stability_history))) if self.stability_history else 0.0,
+            "avg_objective": to_float(np.mean(list(self.objective_history))) if self.objective_history else 0.0,
+            "current_temperature": self.current_temperature,
+            "current_top_p": self.current_top_p,
+            "current_planning_depth": self.current_planning_depth,
+            "final_complexity": to_float(list(self.complexity_history)[-1]) if self.complexity_history else 0.0,
+            "final_stability": to_float(list(self.stability_history)[-1]) if self.stability_history else 0.0,
+        }

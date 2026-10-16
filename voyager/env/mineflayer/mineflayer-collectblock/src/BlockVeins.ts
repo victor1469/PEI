@@ -1,9 +1,8 @@
 import { Bot } from 'mineflayer'
-import { Block } from 'prismarine-block'
 
-export function findFromVein (bot: Bot, block: Block, maxBlocks: number, maxDistance: number, floodRadius: number): Block[] {
-  const targets: Block[] = []
-  const open: Block[] = [block]
+export function findFromVein (bot: Bot, block: any, maxBlocks: number, maxDistance: number, floodRadius: number): any[] {
+  const targets: any[] = []
+  const open: any[] = [block]
   const type = block.type
   const center = block.position
 
