@@ -1,0 +1,233 @@
+{
+  "model": "qwen2.5-coder:7b (local ollama)",
+  "skill_library": "None",
+  "run_time": "2026-11-24T12:15:05.913772",
+  "tasks": [
+    {
+      "task": "Mine 5 oak_log or any wood log",
+      "timestamp": "2026-11-24T12:08:48.871139",
+      "duration_sec": 28.33,
+      "success": false,
+      "position_history": [],
+      "inventory_snapshots": [],
+      "chat_log": [],
+      "execution_errors": [],
+      "extra": {
+        "sub_goals": [
+          "Mine 5 oak_log or any wood log"
+        ],
+        "error": "Error code: 404 - {'error': {'message': \"model 'gpt-3.5-turbo' not found\", 'type': 'not_found_error', 'param': None, 'code': None}}"
+      }
+    },
+    {
+      "task": "Craft a wooden pickaxe",
+      "timestamp": "2026-11-24T12:09:16.502217",
+      "duration_sec": 15.62,
+      "success": false,
+      "position_history": [],
+      "inventory_snapshots": [],
+      "chat_log": [],
+      "execution_errors": [],
+      "extra": {
+        "sub_goals": [
+          "Craft a wooden pickaxe"
+        ],
+        "error": "Error code: 404 - {'error': {'message': \"model 'gpt-3.5-turbo' not found\", 'type': 'not_found_error', 'param': None, 'code': None}}"
+      }
+    },
+    {
+      "task": "Mine 8 cobblestone",
+      "timestamp": "2026-11-24T12:09:44.569764",
+      "duration_sec": 16.06,
+      "success": false,
+      "position_history": [],
+      "inventory_snapshots": [],
+      "chat_log": [],
+      "execution_errors": [],
+      "extra": {
+        "sub_goals": [
+          "Mine 8 cobblestone"
+        ],
+        "error": "Error code: 404 - {'error': {'message': \"model 'gpt-3.5-turbo' not found\", 'type': 'not_found_error', 'param': None, 'code': None}}"
+      }
+    },
+    {
+      "task": "Craft a stone pickaxe",
+      "timestamp": "2026-11-24T12:10:11.770450",
+      "duration_sec": 15.19,
+      "success": false,
+      "position_history": [],
+      "inventory_snapshots": [],
+      "chat_log": [],
+      "execution_errors": [],
+      "extra": {
+        "sub_goals": [
+          "Craft a stone pickaxe"
+        ],
+        "error": "Error code: 404 - {'error': {'message': \"model 'gpt-3.5-turbo' not found\", 'type': 'not_found_error', 'param': None, 'code': None}}"
+      }
+    },
+    {
+      "task": "Equip the stone pickaxe",
+      "timestamp": "2026-11-24T12:10:40.948684",
+      "duration_sec": 17.17,
+      "success": false,
+      "position_history": [],
+      "inventory_snapshots": [],
+      "chat_log": [],
+      "execution_errors": [],
+      "extra": {
+        "sub_goals": [
+          "Equip the stone pickaxe"
+        ],
+        "error": "Error code: 404 - {'error': {'message': \"model 'gpt-3.5-turbo' not found\", 'type': 'not_found_error', 'param': None, 'code': None}}"
+      }
+    },
+    {
+      "task": "Mine 5 coal ores",
+      "timestamp": "2026-11-24T12:11:10.260984",
+      "duration_sec": 17.3,
+      "success": false,
+      "position_history": [],
+      "inventory_snapshots": [],
+      "chat_log": [],
+      "execution_errors": [],
+      "extra": {
+        "sub_goals": [
+          "Mine 5 coal ores"
+        ],
+        "error": "Error code: 404 - {'error': {'message': \"model 'gpt-3.5-turbo' not found\", 'type': 'not_found_error', 'param': None, 'code': None}}"
+      }
+    },
+    {
+      "task": "Craft a furnace",
+      "timestamp": "2026-11-24T12:11:38.006701",
+      "duration_sec": 15.73,
+      "success": false,
+      "position_history": [],
+      "inventory_snapshots": [],
+      "chat_log": [],
+      "execution_errors": [],
+      "extra": {
+        "sub_goals": [
+          "Craft a furnace"
+        ],
+        "error": "Error code: 404 - {'error': {'message': \"model 'gpt-3.5-turbo' not found\", 'type': 'not_found_error', 'param': None, 'code': None}}"
+      }
+    },
+    {
+      "task": "Place a furnace",
+      "timestamp": "2026-11-24T12:12:05.405336",
+      "duration_sec": 15.39,
+      "success": false,
+      "position_history": [],
+      "inventory_snapshots": [],
+      "chat_log": [],
+      "execution_errors": [],
+      "extra": {
+        "sub_goals": [
+          "Place a furnace"
+        ],
+        "error": "Error code: 404 - {'error': {'message': \"model 'gpt-3.5-turbo' not found\", 'type': 'not_found_error', 'param': None, 'code': None}}"
+      }
+    },
+    {
+      "task": "Smelt 3 iron ores into iron ingots",
+      "timestamp": "2026-11-24T12:12:32.951608",
+      "duration_sec": 15.54,
+      "success": false,
+      "position_history": [],
+      "inventory_snapshots": [],
+      "chat_log": [],
+      "execution_errors": [],
+      "extra": {
+        "sub_goals": [
+          "Smelt 3 iron ores into iron ingots"
+        ],
+        "error": "Error code: 404 - {'error': {'message': \"model 'gpt-3.5-turbo' not found\", 'type': 'not_found_error', 'param': None, 'code': None}}"
+      }
+    },
+    {
+      "task": "Craft an iron pickaxe",
+      "timestamp": "2026-11-24T12:13:00.880221",
+      "duration_sec": 15.92,
+      "success": false,
+      "position_history": [],
+      "inventory_snapshots": [],
+      "chat_log": [],
+      "execution_errors": [],
+      "extra": {
+        "sub_goals": [
+          "Craft an iron pickaxe"
+        ],
+        "error": "Error code: 404 - {'error': {'message': \"model 'gpt-3.5-turbo' not found\", 'type': 'not_found_error', 'param': None, 'code': None}}"
+      }
+    },
+    {
+      "task": "Equip the iron pickaxe",
+      "timestamp": "2026-11-24T12:13:28.424172",
+      "duration_sec": 15.53,
+      "success": false,
+      "position_history": [],
+      "inventory_snapshots": [],
+      "chat_log": [],
+      "execution_errors": [],
+      "extra": {
+        "sub_goals": [
+          "Equip the iron pickaxe"
+        ],
+        "error": "Error code: 404 - {'error': {'message': \"model 'gpt-3.5-turbo' not found\", 'type': 'not_found_error', 'param': None, 'code': None}}"
+      }
+    },
+    {
+      "task": "Mine 3 iron ores",
+      "timestamp": "2026-11-24T12:13:57.865693",
+      "duration_sec": 17.43,
+      "success": false,
+      "position_history": [],
+      "inventory_snapshots": [],
+      "chat_log": [],
+      "execution_errors": [],
+      "extra": {
+        "sub_goals": [
+          "Mine 3 iron ores"
+        ],
+        "error": "Error code: 404 - {'error': {'message': \"model 'gpt-3.5-turbo' not found\", 'type': 'not_found_error', 'param': None, 'code': None}}"
+      }
+    },
+    {
+      "task": "Craft a chest",
+      "timestamp": "2026-11-24T12:14:26.601936",
+      "duration_sec": 16.73,
+      "success": false,
+      "position_history": [],
+      "inventory_snapshots": [],
+      "chat_log": [],
+      "execution_errors": [],
+      "extra": {
+        "sub_goals": [
+          "Craft a chest"
+        ],
+        "error": "Error code: 404 - {'error': {'message': \"model 'gpt-3.5-turbo' not found\", 'type': 'not_found_error', 'param': None, 'code': None}}"
+      }
+    },
+    {
+      "task": "Place a chest",
+      "timestamp": "2026-11-24T12:14:53.901274",
+      "duration_sec": 15.29,
+      "success": false,
+      "position_history": [],
+      "inventory_snapshots": [],
+      "chat_log": [],
+      "execution_errors": [],
+      "extra": {
+        "sub_goals": [
+          "Place a chest"
+        ],
+        "error": "Error code: 404 - {'error': {'message': \"model 'gpt-3.5-turbo' not found\", 'type': 'not_found_error', 'param': None, 'code': None}}"
+      }
+    }
+  ],
+  "success_rate": 0.0,
+  "avg_duration": 16.944999999999997
+}

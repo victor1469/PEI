@@ -1,0 +1,13 @@
+{
+  "task": "Mine 8 cobblestone",
+  "timestamp": "2026-11-24T11:54:12.462136",
+  "duration_sec": 4.5,
+  "success": false,
+  "position_history": [],
+  "inventory_snapshots": [],
+  "chat_log": [],
+  "execution_errors": [],
+  "extra": {
+    "error": "Minecraft server reply with code 400"
+  }
+}

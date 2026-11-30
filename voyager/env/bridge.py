@@ -133,16 +133,18 @@ class VoyagerEnv(gym.Env):
         *,
         seed=None,
         options=None,
-    ) -> Tuple[ObsType, Dict[str, Any]]:
+    ):
         if options is None:
             options = {}
 
         if options.get("inventory", {}) and options.get("mode", "hard") != "hard":
             raise RuntimeError("inventory can only be set when options is hard")
 
+        mode = options.get("mode", "hard")
+
         self.reset_options = {
             "port": self.mc_port,
-            "reset": options.get("mode", "hard"),
+            "reset": mode,
             "inventory": options.get("inventory", {}),
             "equipment": options.get("equipment", []),
             "spread": options.get("spread", False),
@@ -151,13 +153,39 @@ class VoyagerEnv(gym.Env):
         }
 
         self.unpause()
-        self.mineflayer.stop()
-        time.sleep(1)  # wait for mineflayer to exit
 
-        returned_data = self.check_process()
+        # ===== 关键修改：只有 hard 才杀进程并重连 =====
+        if mode == "hard" or not self.mineflayer.is_running:
+            print(f"[Bridge] hard reset / process dead → restart Mineflayer")
+            self.mineflayer.stop()
+            time.sleep(1)
+            returned_data = self.check_process()
+        else:
+            # soft：进程保持，只发 soft reset 请求
+            print(f"[Bridge] soft reset → keep Mineflayer alive")
+            try:
+                res = requests.post(
+                    f"{self.server}/start",
+                    json=self.reset_options,
+                    timeout=self.request_timeout,
+                )
+                if res.status_code != 200:
+                    # 失败再 fallback 到完整重启
+                    print(f"[Bridge] soft reset failed ({res.status_code}), fallback hard")
+                    self.mineflayer.stop()
+                    time.sleep(1)
+                    returned_data = self.check_process()
+                else:
+                    returned_data = res.json()
+            except Exception as e:
+                print(f"[Bridge] soft reset exception: {e}, fallback hard")
+                self.mineflayer.stop()
+                time.sleep(1)
+                returned_data = self.check_process()
+
         self.has_reset = True
         self.connected = True
-        # All the reset in step will be soft
+        # 之后的 reset 默认走 soft
         self.reset_options["reset"] = "soft"
         self.pause()
         return json.loads(returned_data)

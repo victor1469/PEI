@@ -29,9 +29,11 @@ async function mineBlock(bot, name, count = 1) {
     for (let i = 0; i < blocks.length; i++) {
         targets.push(bot.blockAt(blocks[i]));
     }
+
     await bot.collectBlock.collect(targets, {
         ignoreNoPath: true,
         count: count,
     });
+
     bot.save(`${name}_mined`);
 }

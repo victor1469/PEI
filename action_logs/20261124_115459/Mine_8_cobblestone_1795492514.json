@@ -1,0 +1,13 @@
+{
+  "task": "Mine 8 cobblestone",
+  "timestamp": "2026-11-24T11:55:14.475564",
+  "duration_sec": 0.3,
+  "success": false,
+  "position_history": [],
+  "inventory_snapshots": [],
+  "chat_log": [],
+  "execution_errors": [],
+  "extra": {
+    "error": "Expecting value: line 1 column 1 (char 0)"
+  }
+}

@@ -287,14 +287,23 @@ class Voyager:
                     "wait_ticks": self.env_wait_ticks,
                 }
             )
+            print("等待地图加载与区块同步...")
+            time.sleep(8) 
         difficulty = (
             "easy" if len(self.curriculum_agent.completed_tasks) > 15 else "peaceful"
         )
         # step to peek an observation
+        # events = self.env.step(
+        #     "bot.chat(`/time set ${getNextTime()}`);\n"
+        #     + f"bot.chat('/difficulty {difficulty}');"
+        # ) 1104
+                # 修改 voyager.py 约 300 行左右
         events = self.env.step(
-            "bot.chat(`/time set ${getNextTime()}`);\n"
-            + f"bot.chat('/difficulty {difficulty}');"
+            "bot.chat('/gamemode survival');\n" # 保持生存模式，符合你的实验初衷
+            + "await bot.waitForTicks(40);\n"    # 等待 2 秒让身体稳固
+            + "bot.lookAt(bot.entity.position.offset(2, 0, 2));" # 轻轻转头，确认连接
         )
+
         skills = self.skill_manager.retrieve_skills(query=self.context)
         print(
             f"\033[33mRender Action Agent system message with {len(skills)} skills\033[0m"
@@ -363,8 +372,23 @@ class Voyager:
         # ==============================================
 
         try:
+            # 找到这一行：
             if isinstance(parsed_result, dict):
-                code = parsed_result["program_code"] + "\n" + parsed_result["exec_code"]
+                # 修改前：1104
+                # code = parsed_result["program_code"] + "\n" + parsed_result["exec_code"]
+                
+                # 修改后：注入视角恢复逻辑
+                track_code = """
+                // 动作执行完后，寻找最近的活动物体并注视
+                const targetEntity = bot.nearestEntity(e => e.type === 'mob' || e.type === 'player');
+                if (targetEntity) {
+                    await bot.lookAt(targetEntity.position.offset(0, targetEntity.height, 0));
+                } else {
+                    await bot.lookAt(bot.entity.position.offset(5, 1.6, 0)); // 没目标就平视前方
+                }
+                """
+                code = parsed_result["program_code"] + "\n" + parsed_result["exec_code"] + "\n" + track_code
+                
                 events = self.env.step(
                     code,
                     programs=self.skill_manager.programs,
@@ -1143,6 +1167,7 @@ class Voyager:
                 "wait_ticks": self.env_wait_ticks,
             }
         )
+
         self.curriculum_agent.completed_tasks = []
         self.curriculum_agent.failed_tasks = []
         self.last_events = self.env.step("")

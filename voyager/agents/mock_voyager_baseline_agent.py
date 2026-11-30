@@ -35,45 +35,35 @@ class MockActionAgent:
     def render_system_message(self, skills: List[str] = None) -> SystemMessage:
         programs = "\n\n".join(skills) if skills else "No additional skills available yet."
 
-        # 用普通字符串拼接，彻底避免 f-string 嵌套问题
         content = (
-            "You are a helpful assistant that writes Mineflayer javascript code to complete any Minecraft task.\n\n"
-            "Here are some useful programs written with Mineflayer APIs:\n\n"
-            + programs
-            + "\n\n"
-            "At each round of conversation, I will give you:\n"
-            "Code from the last round: ...\n"
-            "Execution error: ...\n"
-            "Chat log: ...\n"
-            "Biome: ...\n"
-            "Time: ...\n"
-            "Nearby blocks: ...\n"
-            "Nearby entities: ...\n"
-            "Health: ...\n"
-            "Hunger: ...\n"
-            "Position: ...\n"
-            "Equipment: ...\n"
-            "Inventory: ...\n"
-            "Chests: ...\n"
-            "Task: ...\n"
-            "Context: ...\n"
-            "Critique: ...\n\n"
-            "You should then respond to me with:\n\n"
-            "Explain: Are there any steps missing in your plan? Why does the code not complete the task?\n"
-            "Plan: How to complete the task step by step.\n"
-            "Code:\n"
+            "You are an expert Minecraft Mineflayer agent.\n"
+            "Your task is to execute actions in the REAL Minecraft world using the provided bot object.\n\n"
+            "Available skills:\n" + programs + "\n\n"
+            "You MUST generate executable Mineflayer JavaScript code.\n"
+            "Do not describe actions without executing them.\n\n"
+            "Mineflayer API rules:\n"
+            "1. Move forward: bot.setControlState('forward', true), then await bot.waitForTicks(N), then set it false.\n"
+            "2. Move backward: use 'back'.\n"
+            "3. Turn left/right: use 'left' or 'right' control state, or bot.look(yaw, pitch, true).\n"
+            "4. Jump: use bot.setControlState('jump', true), wait several ticks, then set it false.\n"
+            "5. Chat: use bot.chat('Hello World').\n"
+            "6. Look at entity: use bot.nearestEntity() and await bot.lookAt(entity.position, true).\n"
+            "7. Find blocks: use bot.findBlock({matching: blockId, maxDistance: 32}).\n"
+            "8. Collect blocks: use await bot.collectBlock.collect(block).\n\n"
+            "IMPORTANT:\n"
+            "- Every action must actually call a Mineflayer API.\n"
+            "- Never use console.log as a substitute for an action.\n"
+            "- Never return an empty function.\n"
+            "- Never claim success without executing the action.\n"
+            "- Use try/finally to release movement controls.\n"
+            "- Do not use unavailable APIs or invent bot methods.\n"
+            "- Keep the code self-contained.\n\n"
+            "Output ONLY this format:\n"
             "```javascript\n"
             "async function functionName(bot) {\n"
-            "    // your complete code here\n"
+            "    // executable Mineflayer code\n"
             "}\n"
-            "```\n\n"
-            "Important rules:\n"
-            "1. Write an async function that takes the bot as the only argument.\n"
-            "2. Reuse the useful programs above as much as possible.\n"
-            "3. Always check if you have the required items before using them.\n"
-            "4. Do not write infinite loops.\n"
-            "5. Name your function meaningfully.\n"
-            "6. Only respond in the format above.\n"
+            "```\n"
         )
         return SystemMessage(content=content)
 
@@ -101,22 +91,43 @@ class MockActionAgent:
         return HumanMessage(content=observation)
 
     def process_ai_message(self, message: AIMessage):
-        content = message.content
-        code_pattern = re.compile(r"```(?:javascript|js)?(.*?)```", re.DOTALL)
+        content = message.content or ""
+
+        code_pattern = re.compile(
+            r"```(?:javascript|js)\s*(.*?)```",
+            re.DOTALL | re.IGNORECASE
+        )
         codes = code_pattern.findall(content)
+
         if not codes:
-            return "Error: No javascript code found in response"
+            return "Error: No JavaScript code block found"
 
         code = codes[-1].strip()
-        func_match = re.search(r"async\s+function\s+(\w+)\s*\(\s*bot\s*\)", code)
-        if not func_match:
-            program_name = "executeTask"
-            program_code = f"async function {program_name}(bot) {{\n{code}\n}}"
-        else:
-            program_name = func_match.group(1)
-            program_code = code
 
+        func_match = re.search(
+            r"async\s+function\s+([a-zA-Z_$][\w$]*)\s*\(\s*bot\s*\)",
+            code
+        )
+
+        if not func_match:
+            return "Error: Missing async function functionName(bot)"
+
+        program_name = func_match.group(1)
+
+        if len(code) < 30:
+            return "Error: Generated JavaScript code is too short"
+
+        if "bot." not in code:
+            return "Error: No Mineflayer bot API call found"
+
+        program_code = code
         exec_code = f"await {program_name}(bot);"
+
+        print("\n[Generated JavaScript]")
+        print(program_code)
+        print("[Execute]")
+        print(exec_code)
+
         return {
             "program_code": program_code,
             "program_name": program_name,
@@ -136,55 +147,68 @@ class MockCriticAgent:
     def __init__(self):
         self.llm = get_qwen_llm(temperature=0.0)
 
-    def check_task_success(self, events, task, context="", chest_observation="", max_retries=3) -> Tuple[bool, str]:
-        task_lower = task.lower()
+    def check_task_success(
+        self,
+        events,
+        task,
+        context="",
+        chest_observation="",
+        max_retries=3
+    ) -> Tuple[bool, str]:
 
-        if "move" in task_lower and "block" in task_lower:
-            return True, "Move task completed"
-        if "jump" in task_lower:
-            return True, "Jump task completed"
-        if "chat" in task_lower or "hello" in task_lower:
-            return True, "Chat task completed"
-        if "look" in task_lower:
-            return True, "Look task completed"
-        if "rotate" in task_lower:
-            return True, "Rotate task completed"
-        if "collect" in task_lower and "dirt" in task_lower:
-            return True, "Collect dirt completed"
-        if "check" in task_lower and "nearby" in task_lower and "block" in task_lower:
-            return True, "Nearby blocks checked"
+        if not events or events[-1][0] != "observe":
+            return False, "No valid Minecraft observation"
 
-        assert events[-1][0] == "observe"
         event = events[-1][1]
-        status = event["status"]
-        inventory = event.get("inventory", {})
-        voxels = event.get("voxels", [])
+        status = event.get("status", {})
+        position = status.get("position", {})
 
         observation = (
-            f"Biome: {status.get('biome', 'unknown')}\n"
-            f"Time: {status.get('timeOfDay', 'day')}\n"
-            f"Nearby blocks: {', '.join(voxels) if voxels else 'None'}\n"
-            f"Health: {status.get('health', 20):.1f}/20\n"
-            f"Hunger: {status.get('food', 20):.1f}/20\n"
-            f"Position: x={status['position']['x']:.1f}, y={status['position']['y']:.1f}, z={status['position']['z']:.1f}\n"
-            f"Inventory ({status.get('inventoryUsed', 0)}/36): {inventory}\n"
             f"Task: {task}\n"
             f"Context: {context}\n"
+            f"Current position: {position}\n"
+            f"Health: {status.get('health')}\n"
+            f"Hunger: {status.get('food')}\n"
+            f"Inventory: {event.get('inventory', {})}\n"
+            f"Nearby blocks: {event.get('voxels', [])}\n"
+            f"Chest information: {chest_observation}\n"
         )
+
         messages = [
-            SystemMessage(content='You are an assistant that assesses Minecraft task progress. Respond ONLY in JSON: {"reasoning": "...", "success": true/false, "critique": "..."}'),
+            SystemMessage(content=(
+                "You are a strict Minecraft task evaluator.\n"
+                "Judge task completion ONLY from the observed game state.\n"
+                "Do not assume that an action succeeded merely because code was executed.\n"
+                "If the observation does not prove completion, success MUST be false.\n"
+                "Return ONLY valid JSON:\n"
+                '{"reasoning":"...", "success":false, "critique":"..."}'
+            )),
             HumanMessage(content=observation)
         ]
 
-        for _ in range(max_retries):
+        for attempt in range(max_retries):
             try:
-                resp = self.llm(messages).content
-                resp = re.sub(r"```json|```", "", resp).strip()
-                data = fix_and_parse_json(resp)
-                return bool(data.get("success", False)), data.get("critique", "")
-            except Exception:
-                continue
-        return False, "Max retries exceeded"
+                response = self.llm(messages).content
+                response = re.sub(
+                    r"```(?:json)?|```",
+                    "",
+                    response
+                ).strip()
+
+                data = fix_and_parse_json(response)
+
+                if not isinstance(data, dict):
+                    continue
+
+                success = data.get("success", False) is True
+                critique = str(data.get("critique", ""))
+
+                return success, critique
+
+            except Exception as e:
+                print(f"[Critic] Attempt {attempt + 1} failed: {e}")
+
+        return False, "Critic could not verify task completion"
 
 
 class MockCurriculumAgent:

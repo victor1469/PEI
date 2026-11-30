@@ -1,0 +1,16 @@
+{
+  "task": "Mine 5 oak_log or any wood log",
+  "timestamp": "2026-11-24T12:08:48.871139",
+  "duration_sec": 28.33,
+  "success": false,
+  "position_history": [],
+  "inventory_snapshots": [],
+  "chat_log": [],
+  "execution_errors": [],
+  "extra": {
+    "sub_goals": [
+      "Mine 5 oak_log or any wood log"
+    ],
+    "error": "Error code: 404 - {'error': {'message': \"model 'gpt-3.5-turbo' not found\", 'type': 'not_found_error', 'param': None, 'code': None}}"
+  }
+}

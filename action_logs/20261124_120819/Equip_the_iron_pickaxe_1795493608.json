@@ -1,0 +1,16 @@
+{
+  "task": "Equip the iron pickaxe",
+  "timestamp": "2026-11-24T12:13:28.424172",
+  "duration_sec": 15.53,
+  "success": false,
+  "position_history": [],
+  "inventory_snapshots": [],
+  "chat_log": [],
+  "execution_errors": [],
+  "extra": {
+    "sub_goals": [
+      "Equip the iron pickaxe"
+    ],
+    "error": "Error code: 404 - {'error': {'message': \"model 'gpt-3.5-turbo' not found\", 'type': 'not_found_error', 'param': None, 'code': None}}"
+  }
+}

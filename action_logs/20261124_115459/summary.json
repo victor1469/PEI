@@ -1,0 +1,8 @@
+{
+  "model": "qwen2.5-coder:7b (local ollama)",
+  "skill_library": "None",
+  "run_time": "2026-11-24T11:55:19.448970",
+  "tasks": [],
+  "success_rate": 0.0,
+  "avg_duration": 0
+}

@@ -1,0 +1,13 @@
+{
+  "task": "Craft an iron pickaxe",
+  "timestamp": "2026-11-24T11:55:17.327759",
+  "duration_sec": 0.49,
+  "success": false,
+  "position_history": [],
+  "inventory_snapshots": [],
+  "chat_log": [],
+  "execution_errors": [],
+  "extra": {
+    "error": "Expecting value: line 1 column 1 (char 0)"
+  }
+}

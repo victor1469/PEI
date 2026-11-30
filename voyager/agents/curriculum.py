@@ -36,10 +36,10 @@ class CurriculumAgent:
         )
         
         self.qa_llm = ChatOpenAI(
-            model_name=qa_model_name,
+            model_name="qwen2.5-coder:7b",      # ← 强制写死本地模型
             temperature=qa_temperature,
-            openai_api_base="http://localhost:11434/v1",  # ← 必须指向 Ollama
-            openai_api_key="local_test"                   # ← 必须加
+            openai_api_base="http://localhost:11434/v1",
+            openai_api_key="local_test"
         )
 
         assert mode in [

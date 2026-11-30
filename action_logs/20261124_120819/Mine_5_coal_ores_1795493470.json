@@ -1,0 +1,16 @@
+{
+  "task": "Mine 5 coal ores",
+  "timestamp": "2026-11-24T12:11:10.260984",
+  "duration_sec": 17.3,
+  "success": false,
+  "position_history": [],
+  "inventory_snapshots": [],
+  "chat_log": [],
+  "execution_errors": [],
+  "extra": {
+    "sub_goals": [
+      "Mine 5 coal ores"
+    ],
+    "error": "Error code: 404 - {'error': {'message': \"model 'gpt-3.5-turbo' not found\", 'type': 'not_found_error', 'param': None, 'code': None}}"
+  }
+}

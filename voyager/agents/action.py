@@ -287,14 +287,26 @@ class ActionAgent:
                     if function["type"] == "AsyncFunctionDeclaration":
                         main_function = function
                         break
+                # assert (
+                #     main_function is not None
+                # ), "No async function found. Your main function must be async."
+                # assert (
+                #     len(main_function["params"]) == 1
+                #     and main_function["params"][0].name == "bot"
+                # ), f"Main function {main_function['name']} must take a single argument named 'bot'"
+                # 1105
+                # 允许函数名不是 main，允许参数多于一个，只要第一个是 bot 即可
                 assert (
-                    main_function is not None
-                ), "No async function found. Your main function must be async."
-                assert (
-                    len(main_function["params"]) == 1
+                    len(main_function["params"]) >= 1
                     and main_function["params"][0].name == "bot"
-                ), f"Main function {main_function['name']} must take a single argument named 'bot'"
+                ), f"Main function {main_function['name']} must take at least one argument named 'bot'"
+
                 program_code = "\n\n".join(function["body"] for function in functions)
+                if main_function['name'] != 'main':
+                    print(f"强制将函数名从 {main_function['name']} 修正为 main")
+                    program_code = program_code.replace(f"async function {main_function['name']}", "async function main")
+                    main_function['name'] = 'main'
+                    exec_code = "await main(bot);"
                 exec_code = f"await {main_function['name']}(bot);"
                 return {
                     "program_code": program_code,

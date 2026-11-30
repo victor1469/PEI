@@ -1,0 +1,13 @@
+{
+  "task": "Equip the stone pickaxe",
+  "timestamp": "2026-11-24T11:55:15.174618",
+  "duration_sec": 0.32,
+  "success": false,
+  "position_history": [],
+  "inventory_snapshots": [],
+  "chat_log": [],
+  "execution_errors": [],
+  "extra": {
+    "error": "Expecting value: line 1 column 1 (char 0)"
+  }
+}

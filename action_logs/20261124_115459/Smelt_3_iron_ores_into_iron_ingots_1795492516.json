@@ -1,0 +1,13 @@
+{
+  "task": "Smelt 3 iron ores into iron ingots",
+  "timestamp": "2026-11-24T11:55:16.835787",
+  "duration_sec": 0.33,
+  "success": false,
+  "position_history": [],
+  "inventory_snapshots": [],
+  "chat_log": [],
+  "execution_errors": [],
+  "extra": {
+    "error": "Expecting value: line 1 column 1 (char 0)"
+  }
+}

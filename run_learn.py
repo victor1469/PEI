@@ -10,7 +10,7 @@ from voyager import Voyager
 
 # 初始化 Voyager 
 voyager = Voyager(
-    mc_port=40763,               # 游戏连接端口
+    mc_port=34779,               # 游戏连接端口
     azure_login=None,             # 纯本地，不需要微软登录
     server_port=3000,
     openai_api_key="local_test",  # 随便填一个

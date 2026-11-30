@@ -1,0 +1,12 @@
+{
+  "method": "Voyager (Mock Baseline)",
+  "task_success_rate": 0.85,
+  "completed_tasks": 51,
+  "unique_skills": 9,
+  "max_skill_tier": 0,
+  "avg_steps_per_task": 1.5,
+  "avg_stability_S_t": 0.5200000000000004,
+  "avg_compression_ratio": 1.0,
+  "aim_intervention_rate": 0.0,
+  "total_iterations": 60
+}

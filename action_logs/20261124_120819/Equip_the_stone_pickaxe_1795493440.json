@@ -1,0 +1,16 @@
+{
+  "task": "Equip the stone pickaxe",
+  "timestamp": "2026-11-24T12:10:40.948684",
+  "duration_sec": 17.17,
+  "success": false,
+  "position_history": [],
+  "inventory_snapshots": [],
+  "chat_log": [],
+  "execution_errors": [],
+  "extra": {
+    "sub_goals": [
+      "Equip the stone pickaxe"
+    ],
+    "error": "Error code: 404 - {'error': {'message': \"model 'gpt-3.5-turbo' not found\", 'type': 'not_found_error', 'param': None, 'code': None}}"
+  }
+}

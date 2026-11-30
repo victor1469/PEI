@@ -222,7 +222,9 @@ class MockPlanAndAct:
 
     def learn(self, max_iterations: int = None):
         max_iterations = max_iterations or self.max_iterations
-        self.last_events = self.env.step("")
+        # 如果已经有初始事件了，就不再执行 step("")
+        if not hasattr(self, 'last_events') or self.last_events is None:
+            self.last_events = self.env.reset()
 
         metrics = []
         completed = 0

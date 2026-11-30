@@ -1,0 +1,16 @@
+{
+  "task": "Craft a furnace",
+  "timestamp": "2026-11-24T12:11:38.006701",
+  "duration_sec": 15.73,
+  "success": false,
+  "position_history": [],
+  "inventory_snapshots": [],
+  "chat_log": [],
+  "execution_errors": [],
+  "extra": {
+    "sub_goals": [
+      "Craft a furnace"
+    ],
+    "error": "Error code: 404 - {'error': {'message': \"model 'gpt-3.5-turbo' not found\", 'type': 'not_found_error', 'param': None, 'code': None}}"
+  }
+}

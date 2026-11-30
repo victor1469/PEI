@@ -154,7 +154,12 @@ app.post("/step", async (req, res) => {
     let response_sent = false;
     function otherError(err) {
         console.log("Uncaught Error");
-        bot.emit("error", handleError(err));
+        //bot.emit("error", handleError(err)); 11.11
+        if (bot) {
+            bot.emit("error", handleError(err));
+        } else {
+            console.log("Bot is not initialized yet, error:", err);
+        }
         bot.waitForTicks(bot.waitTicks).then(() => {
             if (!response_sent) {
                 response_sent = true;

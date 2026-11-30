@@ -1,0 +1,16 @@
+{
+  "task": "Place a chest",
+  "timestamp": "2026-11-24T12:14:53.901274",
+  "duration_sec": 15.29,
+  "success": false,
+  "position_history": [],
+  "inventory_snapshots": [],
+  "chat_log": [],
+  "execution_errors": [],
+  "extra": {
+    "sub_goals": [
+      "Place a chest"
+    ],
+    "error": "Error code: 404 - {'error': {'message': \"model 'gpt-3.5-turbo' not found\", 'type': 'not_found_error', 'param': None, 'code': None}}"
+  }
+}
