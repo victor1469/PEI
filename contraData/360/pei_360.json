@@ -1,0 +1,12 @@
+{
+  "method": "PEI (Mock + Complexity Regulation + AIM)",
+  "task_success_rate": 1.0,
+  "completed_tasks": 360,
+  "unique_skills": 1,
+  "max_skill_tier": 0,
+  "avg_steps_per_task": 1.0,
+  "avg_stability_S_t": 0.9405,
+  "avg_compression_ratio": 0.15,
+  "aim_intervention_rate": 0.0,
+  "total_iterations": 360
+}
